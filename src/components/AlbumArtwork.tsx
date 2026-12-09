@@ -13,6 +13,7 @@ interface AlbumArtworkProps {
   className?: string;
   showEqualizer?: boolean;
   isPlaying?: boolean;
+  fallbackContentClassName?: string;
 }
 
 export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
@@ -25,6 +26,7 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
   className = '',
   showEqualizer = false,
   isPlaying = false,
+  fallbackContentClassName = '',
 }) => {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(
     () => customUrl || getCachedArtworkUrl(artworkId)
@@ -79,20 +81,22 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
           loading="lazy"
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center relative">
-          <svg
-            viewBox="0 0 100 100"
-            className="w-[72%] h-[72%] opacity-30"
-            aria-hidden="true"
-          >
-            <circle cx="50" cy="50" r="44" fill="none" stroke="white" strokeWidth="1.5" />
-            <circle cx="50" cy="50" r="30" fill="none" stroke="white" strokeWidth="1.5" />
-          </svg>
-          <Disc3
-            className="w-[42%] h-[42%] absolute text-white/80"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
+        <div className={`w-full h-full flex items-center justify-center ${fallbackContentClassName}`}>
+          <div className="relative w-full h-full flex items-center justify-center">
+            <svg
+              viewBox="0 0 100 100"
+              className="w-[72%] h-[72%] opacity-30"
+              aria-hidden="true"
+            >
+              <circle cx="50" cy="50" r="44" fill="none" stroke="white" strokeWidth="1.5" />
+              <circle cx="50" cy="50" r="30" fill="none" stroke="white" strokeWidth="1.5" />
+            </svg>
+            <Disc3
+              className="w-[42%] h-[42%] absolute text-white/80"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </div>
         </div>
       )}
 
