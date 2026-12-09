@@ -102,6 +102,7 @@ class AudioPlayerService {
   private pendingResumeTime: number | null = null;
   private pendingResumeGraceUntil = 0;
   private ignoreVolumeEvents = false;
+  private htmlProgressTimer: number | null = null;
   private recoveryState: {
     token: number;
     promise: Promise<'recovered' | 'needs-gesture' | 'failed'>;
@@ -217,6 +218,7 @@ class AudioPlayerService {
     const applyPendingResume = () => {
       if (!isActiveDeck()) return;
       if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
+        if (el.seeking || el.readyState < HTMLMediaElement.HAVE_METADATA) return;
         const dur = Number.isFinite(el.duration) ? el.duration : 0;
         const target =
           dur > 0
@@ -255,6 +257,24 @@ class AudioPlayerService {
     el.addEventListener('playing', () => {
       if (!isActiveDeck()) return;
       applyPendingResume();
+      if (this.mode === 'html' && !this.isPriming && !this.isSilentPreload) {
+        this.startHtmlProgressTimer();
+      }
+    });
+
+    el.addEventListener('seeked', () => {
+      if (!isActiveDeck()) return;
+      if (
+        this.pendingResumeTime !== null &&
+        Math.abs((el.currentTime || 0) - this.pendingResumeTime) < 2.2
+      ) {
+        this.lastValidTime = el.currentTime;
+        this.pendingResumeTime = null;
+        this.pendingResumeGraceUntil = 0;
+        if (this.mode === 'html' && !this.isPriming && !this.isSilentPreload) {
+          this.callbacks?.onTimeUpdate();
+        }
+      }
     });
 
     el.addEventListener('loadeddata', () => {
@@ -270,14 +290,15 @@ class AudioPlayerService {
       if (this.mode === 'html' && !this.isPriming && !this.isSilentPreload) {
         if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
           const diff = Math.abs((el.currentTime || 0) - this.pendingResumeTime);
-          if (diff >= 2.5) {
-            if (performance.now() < this.pendingResumeGraceUntil) {
-              applyPendingResume();
-              return;
-            }
+          if (diff < 2.2) {
             this.pendingResumeTime = null;
+            this.pendingResumeGraceUntil = 0;
+          } else if (performance.now() < this.pendingResumeGraceUntil) {
+            applyPendingResume();
+            return;
           } else {
             this.pendingResumeTime = null;
+            this.pendingResumeGraceUntil = 0;
           }
         }
         if (Number.isFinite(el.currentTime) && el.currentTime > 0) {
@@ -309,6 +330,8 @@ class AudioPlayerService {
     el.addEventListener('play', () => {
       if (!isActiveDeck()) return;
       if (this.mode === 'html' && !this.isPriming) {
+        this.isSilentPreload = false;
+        this.startHtmlProgressTimer();
         this.callbacks?.onPlay();
       }
     });
@@ -316,6 +339,7 @@ class AudioPlayerService {
     el.addEventListener('pause', () => {
       if (!isActiveDeck()) return;
       if (this.mode === 'html' && !this.isPriming) {
+        this.stopHtmlProgressTimer();
         this.callbacks?.onPause();
       }
     });
@@ -323,6 +347,7 @@ class AudioPlayerService {
     el.addEventListener('ended', () => {
       if (!isActiveDeck()) return;
       if (this.mode === 'html' && !this.isPriming) {
+        this.stopHtmlProgressTimer();
         this.callbacks?.onEnded();
       }
     });
@@ -519,7 +544,8 @@ class AudioPlayerService {
     if (this.mode === 'webaudio') {
       return this.wbBuffer !== null;
     }
-    return Boolean(this.audio.getAttribute('src'));
+    const src = this.audio.getAttribute('src');
+    return Boolean(src && src !== SILENT_WAV_DATA_URI && this.currentLoadedSongId);
   }
 
   getLastMediaErrorMessage(): string | null {
@@ -533,20 +559,69 @@ class AudioPlayerService {
 
   ensureResumePosition(seconds: number): void {
     if (!Number.isFinite(seconds) || seconds < 0.5) return;
-    if (this.mode === 'html' && (this.audio.currentTime || 0) < 2) {
+    if (this.mode === 'html' && Math.abs((this.audio.currentTime || 0) - seconds) > 1.5) {
       this.pendingResumeTime = seconds;
       this.lastValidTime = seconds;
-      try {
-        if (
-          Number.isFinite(this.audio.duration) &&
-          this.audio.duration > 0 &&
-          seconds < this.audio.duration
-        ) {
-          this.audio.currentTime = seconds;
+      if (!this.audio.seeking && this.audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
+        try {
+          const dur = Number.isFinite(this.audio.duration) ? this.audio.duration : 0;
+          if (dur === 0 || seconds < dur - 0.5) {
+            this.audio.currentTime = seconds;
+          }
+        } catch {
+          // Will enforce during play()
         }
-      } catch {
-        // Will enforce during play()
       }
+    }
+  }
+
+  private startHtmlProgressTimer(): void {
+    if (this.htmlProgressTimer !== null) return;
+    this.htmlProgressTimer = window.setInterval(() => {
+      if (
+        this.mode !== 'html' ||
+        this.isPriming ||
+        this.isSilentPreload ||
+        this.audio.paused
+      ) {
+        return;
+      }
+      if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
+        const diff = Math.abs((this.audio.currentTime || 0) - this.pendingResumeTime);
+        if (diff < 2.2) {
+          this.pendingResumeTime = null;
+          this.pendingResumeGraceUntil = 0;
+        } else if (performance.now() < this.pendingResumeGraceUntil) {
+          if (!this.audio.seeking && this.audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
+            try {
+              const dur = Number.isFinite(this.audio.duration) ? this.audio.duration : 0;
+              const target =
+                dur > 0
+                  ? Math.min(this.pendingResumeTime, Math.max(0, dur - 0.5))
+                  : this.pendingResumeTime;
+              this.audio.currentTime = target;
+              this.lastValidTime = target;
+            } catch {
+              // Ignore
+            }
+          }
+          return;
+        } else {
+          this.pendingResumeTime = null;
+          this.pendingResumeGraceUntil = 0;
+        }
+      }
+      if (Number.isFinite(this.audio.currentTime) && this.audio.currentTime > 0) {
+        this.lastValidTime = this.audio.currentTime;
+      }
+      this.callbacks?.onTimeUpdate();
+    }, 250);
+  }
+
+  private stopHtmlProgressTimer(): void {
+    if (this.htmlProgressTimer !== null) {
+      window.clearInterval(this.htmlProgressTimer);
+      this.htmlProgressTimer = null;
     }
   }
 
@@ -1100,9 +1175,10 @@ class AudioPlayerService {
       blobSize: playableBlob.size,
     };
     this.stopWebAudioEngine(true);
+    this.stopHtmlProgressTimer();
     this.mode = 'html';
     if (this.masterVolumeNode) {
-      this.masterVolumeNode.gain.value = 1;
+      this.masterVolumeNode.gain.value = this.getGainForVolume(this.targetVolume);
     }
 
     this.primingToken++;
@@ -1120,6 +1196,7 @@ class AudioPlayerService {
     this.currentLoadedSongId = song.id;
     this.lastValidTime = safeStart;
     this.pendingResumeTime = safeStart > 0.25 ? safeStart : null;
+    this.pendingResumeGraceUntil = 0;
     this.untypedFallbackTriedForToken = -1;
 
     if (this.audio.error) {
@@ -1127,10 +1204,13 @@ class AudioPlayerService {
       this.audio.load();
     }
     this.audio.src = url;
+    this.ignoreVolumeEvents = true;
     try {
-      this.audio.volume = this.targetVolume;
+      this.audio.volume = this.deckMediaSources[this.activeDeckIndex] ? 1 : this.targetVolume;
     } catch {
       // iOS read-only volume
+    } finally {
+      this.ignoreVolumeEvents = false;
     }
     this.audio.defaultPlaybackRate = this.targetPlaybackRate;
     this.audio.playbackRate = this.targetPlaybackRate;
@@ -1140,7 +1220,7 @@ class AudioPlayerService {
 
     if (safeStart > 0) {
       const applyStartTime = () => {
-        if (token !== this.loadToken) return;
+        if (token !== this.loadToken || this.audio.seeking) return;
         try {
           if (Number.isFinite(this.audio.duration) && safeStart < this.audio.duration) {
             this.audio.currentTime = safeStart;
@@ -1153,6 +1233,7 @@ class AudioPlayerService {
         applyStartTime();
       } else {
         this.audio.addEventListener('loadedmetadata', applyStartTime, { once: true });
+        this.audio.addEventListener('canplay', applyStartTime, { once: true });
       }
     }
 
@@ -1521,6 +1602,12 @@ class AudioPlayerService {
       return;
     }
 
+    if (this.audio.getAttribute('src') === SILENT_WAV_DATA_URI) {
+      throw new Error('Audio track is not loaded yet');
+    }
+    this.isPriming = false;
+    this.audio.muted = false;
+
     if (this.shouldUseAudioContext()) {
       this.ensureAudioContextGraph(true, false);
     }
@@ -1552,6 +1639,7 @@ class AudioPlayerService {
     const enforceResumeTimestamp = () => {
       const target = this.pendingResumeTime;
       if (target !== null && target > 0.25) {
+        if (this.audio.seeking || this.audio.readyState < HTMLMediaElement.HAVE_METADATA) return;
         const dur = Number.isFinite(this.audio.duration) ? this.audio.duration : 0;
         const clamped = dur > 0 ? Math.min(target, Math.max(0, dur - 0.5)) : target;
         if (Math.abs((this.audio.currentTime || 0) - clamped) > 1.2) {
@@ -1566,22 +1654,29 @@ class AudioPlayerService {
     };
 
     if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
-      this.pendingResumeGraceUntil = performance.now() + 2600;
+      this.pendingResumeGraceUntil = performance.now() + 1800;
     }
 
     const attemptPlay = async () => {
       enforceResumeTimestamp();
       await this.audio.play();
       enforceResumeTimestamp();
-      // Schedule an extra microtask/frame check in case mobile decoders seek only after playback starts
+      // Extra delayed checks in case mobile decoders seek only after playback begins
       if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
         window.setTimeout(() => {
           if (token === this.loadToken && !this.audio.paused) {
             enforceResumeTimestamp();
           }
         }, 120);
+        window.setTimeout(() => {
+          if (token === this.loadToken && !this.audio.paused) {
+            enforceResumeTimestamp();
+          }
+        }, 380);
       }
       this.isAudioUnlocked = true;
+      this.startHtmlProgressTimer();
+      this.callbacks?.onPlay();
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'playing';
       }
@@ -1633,6 +1728,7 @@ class AudioPlayerService {
 
   pause(): void {
     this.cancelActiveCrossfade(true);
+    this.stopHtmlProgressTimer();
     if (this.mode === 'webaudio') {
       if (this.wbPlaying) {
         this.wbStartOffset = this.currentTime;
@@ -1651,6 +1747,7 @@ class AudioPlayerService {
     this.loadToken++;
     this.primingToken++;
     this.cancelActiveCrossfade(true);
+    this.stopHtmlProgressTimer();
     this.isPriming = false;
     this.isSilentPreload = false;
     this.activePlayableBlob = null;
@@ -1658,6 +1755,7 @@ class AudioPlayerService {
     this.currentLoadedSongId = null;
     this.lastValidTime = 0;
     this.pendingResumeTime = null;
+    this.pendingResumeGraceUntil = 0;
     this.recoveryState = null;
     this.stopWebAudioEngine(true);
     this.mode = 'html';

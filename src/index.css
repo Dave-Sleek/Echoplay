@@ -138,10 +138,14 @@ input[type='range'].echo-slider::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  background: #121318;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   margin-top: -5.5px;
   transition: transform 0.14s ease;
+}
+.dark input[type='range'].echo-slider::-webkit-slider-thumb {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
 }
 input[type='range'].echo-slider:active::-webkit-slider-thumb {
   transform: scale(1.25);
@@ -156,7 +160,11 @@ input[type='range'].echo-slider::-moz-range-thumb {
   height: 16px;
   border: 0;
   border-radius: 9999px;
-  background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  background: #121318;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   transition: transform 0.14s ease;
+}
+.dark input[type='range'].echo-slider::-moz-range-thumb {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
 }

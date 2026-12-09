@@ -373,7 +373,7 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const autoCrossfadeKeyRef = useRef<string | null>(null);
 
   const persistSongPosition = useCallback(
-    (songId: string, positionSec: number, durationSec: number) => {
+    (songId: string, positionSec: number, durationSec: number, updateState = true) => {
       if (!(stateRef.current.settings.autoResumeEnabled ?? true)) return;
       const target = stateRef.current.songMap.get(songId);
       if (!target) return;
@@ -386,7 +386,9 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       const updated: Song = { ...target, lastPosition: clamped };
       stateRef.current.songMap.set(songId, updated);
-      setSongs((prev) => prev.map((s) => (s.id === songId ? updated : s)));
+      if (updateState) {
+        setSongs((prev) => prev.map((s) => (s.id === songId ? updated : s)));
+      }
       void updateSong(updated).catch(() => {});
     },
     []
@@ -564,7 +566,7 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     if (autoResume && currentSong && currentTime >= 3 && now - lastSongPosWriteRef.current >= 2000) {
       lastSongPosWriteRef.current = now;
-      persistSongPosition(currentSong.id, currentTime, duration);
+      persistSongPosition(currentSong.id, currentTime, duration, false);
     }
   }, [
     isHydrated,
@@ -711,7 +713,8 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const togglePlayPause = useCallback(async () => {
     triggerHaptic('playPause');
-    playerService.primeAudioOnGesture();
+    const hasRealSource = playerService.hasActiveSource();
+    playerService.primeAudioOnGesture(!hasRealSource);
     const { currentSong: song, queueIds: ids } = stateRef.current;
     if (!song) {
       if (songs.length > 0) {
@@ -729,30 +732,32 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return;
     }
 
-    if (!playerService.hasActiveSource() && ids.length > 0 && stateRef.current.currentIndex >= 0) {
-      await loadAndPlayByIndex(ids, stateRef.current.currentIndex, true, stateRef.current.currentTime);
+    const autoResume = stateRef.current.settings.autoResumeEnabled ?? true;
+    const expectedResume = autoResume
+      ? stateRef.current.currentTime >= 3
+        ? stateRef.current.currentTime
+        : song.lastPosition ?? 0
+      : 0;
+
+    if (!hasRealSource && ids.length > 0 && stateRef.current.currentIndex >= 0) {
+      await loadAndPlayByIndex(ids, stateRef.current.currentIndex, true, expectedResume);
       return;
     }
 
     if (playerService.paused) {
-      const autoResume = stateRef.current.settings.autoResumeEnabled ?? true;
-      const expectedResume =
-        stateRef.current.currentTime >= 3
-          ? stateRef.current.currentTime
-          : song.lastPosition ?? 0;
-      if (autoResume && expectedResume >= 3 && playerService.currentTime < 2) {
+      if (autoResume && expectedResume >= 3) {
         playerService.ensureResumePosition(expectedResume);
       }
       try {
         await playerService.play();
         setIsPlaying(!playerService.paused);
       } catch {
-        // Retry loading blob if ObjectURL became stale after iOS background suspension
+        // Retry loading blob if ObjectURL became stale or priming was in progress
         await loadAndPlayByIndex(
           ids,
           stateRef.current.currentIndex,
           true,
-          autoResume && expectedResume >= 3
+          expectedResume >= 3
             ? expectedResume
             : playerService.currentTime || stateRef.current.currentTime || 0
         );
@@ -900,7 +905,9 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     playerService.registerMediaSessionHandlers({
       onPlay: () => {
-        void playerService.play().catch(() => {});
+        if (playerService.paused) {
+          void togglePlayPause();
+        }
       },
       onPause: () => {
         playerService.pause();
@@ -925,6 +932,7 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     nextTrack,
     prevTrack,
     seekTo,
+    togglePlayPause,
     showToast,
     persistSongPosition,
     flushPlaybackSnapshot,

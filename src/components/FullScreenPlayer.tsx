@@ -185,6 +185,7 @@ export const FullScreenPlayer: React.FC = () => {
   const palette = getPaletteForKey(
     currentSong ? `${currentSong.album}-${currentSong.artist}` : 'echoplay'
   );
+  const isDark = settings.theme === 'dark';
 
   const handleHeaderDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.y > 55 || info.velocity.y > 350) {
@@ -213,6 +214,8 @@ export const FullScreenPlayer: React.FC = () => {
 
   const rates = [0.75, 1, 1.25, 1.5];
   const volumePct = Math.round(settings.volume * 100);
+  const sliderActiveColor = isDark ? 'rgba(255,255,255,0.95)' : '#121318';
+  const sliderTrackColor = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(18,19,24,0.16)';
 
   return (
     <AnimatePresence>
@@ -228,16 +231,18 @@ export const FullScreenPlayer: React.FC = () => {
             damping: 33,
             mass: 0.85,
           }}
-          className="fixed inset-0 z-50 flex flex-col bg-[#090A0E] text-white overflow-hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-[#F5F5F7] dark:bg-[#090A0E] text-zinc-900 dark:text-white overflow-hidden transition-colors"
           role="dialog"
           aria-modal="true"
           aria-label="Now Playing"
         >
           {/* Ambient multi-stop radial artwork wash */}
           <div
-            className="pointer-events-none absolute inset-0 opacity-75"
+            className={`pointer-events-none absolute inset-0 ${isDark ? 'opacity-75' : 'opacity-100'}`}
             style={{
-              background: `radial-gradient(ellipse 90% 55% at 50% 20%, ${palette.bg2} 0%, ${palette.bg1} 42%, #090A0E 92%)`,
+              background: isDark
+                ? `radial-gradient(ellipse 90% 55% at 50% 20%, ${palette.bg2} 0%, ${palette.bg1} 42%, #090A0E 92%)`
+                : `radial-gradient(ellipse 90% 55% at 50% 20%, ${palette.bg2}40 0%, ${palette.bg1}1F 45%, #F5F5F7 92%)`,
             }}
           />
 
@@ -259,7 +264,7 @@ export const FullScreenPlayer: React.FC = () => {
               className="w-full flex justify-center py-1.5 cursor-pointer select-none"
               aria-label="Dismiss full player"
             >
-              <div className="w-10 h-1.5 rounded-full bg-white/25 hover:bg-white/40 active:bg-white/50 transition-colors" />
+              <div className="w-10 h-1.5 rounded-full bg-zinc-900/20 hover:bg-zinc-900/35 dark:bg-white/25 dark:hover:bg-white/40 dark:active:bg-white/50 transition-colors" />
             </div>
 
             <header className="flex items-center justify-between pt-0.5">
@@ -270,16 +275,16 @@ export const FullScreenPlayer: React.FC = () => {
                   setFullPlayerOpen(false);
                 }}
                 aria-label="Minimize player"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/8 hover:bg-white/15 transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/[0.06] hover:bg-black/[0.11] text-zinc-800 dark:bg-white/8 dark:hover:bg-white/15 dark:text-white transition-colors"
               >
                 <ChevronDown className="w-6 h-6" />
               </button>
 
               <div className="text-center min-w-0 px-3">
-                <p className="text-[11px] font-semibold tracking-wider uppercase text-white/60">
+                <p className="text-[11px] font-semibold tracking-wider uppercase text-zinc-500 dark:text-white/60">
                   Now Playing
                 </p>
-                <p className="text-xs text-white/85 truncate max-w-[200px] sm:max-w-xs">
+                <p className="text-xs text-zinc-700 dark:text-white/85 truncate max-w-[200px] sm:max-w-xs">
                   {currentSong.album}
                 </p>
               </div>
@@ -291,7 +296,7 @@ export const FullScreenPlayer: React.FC = () => {
                   setShowMoreMenu(true);
                 }}
                 aria-label="More playback options"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/8 hover:bg-white/15 transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/[0.06] hover:bg-black/[0.11] text-zinc-800 dark:bg-white/8 dark:hover:bg-white/15 dark:text-white transition-colors"
               >
                 <MoreHorizontal className="w-5 h-5" />
               </button>
@@ -316,6 +321,7 @@ export const FullScreenPlayer: React.FC = () => {
                     currentTime={displayedTime}
                     duration={effectiveDuration}
                     isPlaying={isPlaying}
+                    isDark={isDark}
                     palette={palette}
                     onSeek={(sec) => seekTo(sec)}
                     onSaveLyrics={async (text) => {
@@ -335,7 +341,7 @@ export const FullScreenPlayer: React.FC = () => {
                     {/* Next Track HUD */}
                     <motion.div
                       style={{ opacity: nextIndicatorOpacity, scale: nextIndicatorScale }}
-                      className="pointer-events-none absolute right-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
+                      className="pointer-events-none absolute right-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/85 dark:bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
                     >
                       <span>Next</span>
                       <SkipForward className="w-3.5 h-3.5 text-[var(--accent)]" />
@@ -344,7 +350,7 @@ export const FullScreenPlayer: React.FC = () => {
                     {/* Previous Track HUD */}
                     <motion.div
                       style={{ opacity: prevIndicatorOpacity, scale: prevIndicatorScale }}
-                      className="pointer-events-none absolute left-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
+                      className="pointer-events-none absolute left-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/85 dark:bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
                     >
                       <SkipBack className="w-3.5 h-3.5 text-[var(--accent)]" />
                       <span>Previous</span>
@@ -382,10 +388,10 @@ export const FullScreenPlayer: React.FC = () => {
                           alt={`${currentSong.title} cover art`}
                           sizeClass="w-full h-full"
                           radiusClass="rounded-3xl"
-                          className={`pointer-events-none ring-1 ring-white/12 transition-shadow duration-300 ${
+                          className={`pointer-events-none ring-1 ring-black/[0.08] dark:ring-white/12 transition-shadow duration-300 ${
                             isPlaying
-                              ? 'shadow-[0_28px_65px_rgba(0,0,0,0.65)]'
-                              : 'shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+                              ? 'shadow-[0_24px_55px_rgba(0,0,0,0.22)] dark:shadow-[0_28px_65px_rgba(0,0,0,0.65)]'
+                              : 'shadow-[0_12px_30px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
                           }`}
                         />
                       </motion.div>
@@ -396,7 +402,7 @@ export const FullScreenPlayer: React.FC = () => {
 
               {/* Subtle gesture hint */}
               {!showLyrics && (
-                <div className="flex items-center justify-center gap-1.5 pt-2 text-[11px] text-white/40 font-medium select-none">
+                <div className="flex items-center justify-center gap-1.5 pt-2 text-[11px] text-zinc-500/80 dark:text-white/40 font-medium select-none">
                   <span>Swipe artwork to skip track</span>
                 </div>
               )}
@@ -416,10 +422,10 @@ export const FullScreenPlayer: React.FC = () => {
                       animate="center"
                       exit="exit"
                     >
-                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white truncate">
                         {currentSong.title}
                       </h2>
-                      <p className="text-sm sm:text-base text-white/70 truncate mt-0.5">
+                      <p className="text-sm sm:text-base text-zinc-600 dark:text-white/70 truncate mt-0.5">
                         {currentSong.artist}
                       </p>
                     </motion.div>
@@ -433,8 +439,8 @@ export const FullScreenPlayer: React.FC = () => {
                   }
                   className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors shrink-0 ${
                     currentSong.isFavorite
-                      ? 'text-[var(--accent)] bg-white/12'
-                      : 'text-white/70 hover:text-white bg-white/6'
+                      ? 'text-[var(--accent)] bg-[var(--accent-soft)] dark:bg-white/12'
+                      : 'text-zinc-500 hover:text-zinc-900 bg-black/[0.05] dark:text-white/70 dark:hover:text-white dark:bg-white/6'
                   }`}
                 >
                   <Heart
@@ -479,13 +485,13 @@ export const FullScreenPlayer: React.FC = () => {
                   className="echo-slider w-full h-8"
                   style={{
                     touchAction: 'none',
-                    backgroundImage: `linear-gradient(to right, #ffffff ${progressPct}%, rgba(255,255,255,0.22) ${progressPct}%)`,
+                    backgroundImage: `linear-gradient(to right, ${sliderActiveColor} ${progressPct}%, ${sliderTrackColor} ${progressPct}%)`,
                     backgroundSize: '100% 5px',
                     backgroundRepeat: 'no-repeat',
                     backgroundPosition: 'center',
                   }}
                 />
-                <div className="flex items-center justify-between text-xs text-white/60 tabular-nums -mt-1">
+                <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-white/60 tabular-nums -mt-1">
                   <span>{formatDuration(displayedTime)}</span>
                   <span>{formatDuration(effectiveDuration)}</span>
                 </div>
@@ -499,7 +505,9 @@ export const FullScreenPlayer: React.FC = () => {
                   aria-label={shuffle ? 'Disable shuffle' : 'Enable shuffle'}
                   aria-pressed={shuffle}
                   className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors ${
-                    shuffle ? 'text-[var(--accent)] bg-white/12' : 'text-white/65 hover:text-white'
+                    shuffle
+                      ? 'text-[var(--accent)] bg-[var(--accent-soft)] dark:bg-white/12'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:text-white/65 dark:hover:text-white'
                   }`}
                 >
                   <Shuffle className="w-5 h-5" />
@@ -512,7 +520,7 @@ export const FullScreenPlayer: React.FC = () => {
                     void prevTrack();
                   }}
                   aria-label="Previous track"
-                  className="min-w-[52px] min-h-[52px] flex items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="min-w-[52px] min-h-[52px] flex items-center justify-center rounded-full text-zinc-900 hover:bg-black/[0.06] dark:text-white dark:hover:bg-white/10 active:scale-95 transition-all"
                 >
                   <SkipBack className="w-7 h-7 fill-current" />
                 </button>
@@ -521,7 +529,7 @@ export const FullScreenPlayer: React.FC = () => {
                   type="button"
                   onClick={() => void togglePlayPause()}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="w-[68px] h-[68px] flex items-center justify-center rounded-full bg-white text-[#090A0E] shadow-xl hover:scale-[1.03] active:scale-95 transition-transform"
+                  className="w-[68px] h-[68px] flex items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-[#090A0E] shadow-xl hover:scale-[1.03] active:scale-95 transition-transform"
                 >
                   {isPlaying ? (
                     <Pause className="w-7 h-7 fill-current" />
@@ -537,7 +545,7 @@ export const FullScreenPlayer: React.FC = () => {
                     void nextTrack();
                   }}
                   aria-label="Next track"
-                  className="min-w-[52px] min-h-[52px] flex items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="min-w-[52px] min-h-[52px] flex items-center justify-center rounded-full text-zinc-900 hover:bg-black/[0.06] dark:text-white dark:hover:bg-white/10 active:scale-95 transition-all"
                 >
                   <SkipForward className="w-7 h-7 fill-current" />
                 </button>
@@ -548,8 +556,8 @@ export const FullScreenPlayer: React.FC = () => {
                   aria-label={`Repeat mode: ${repeatMode}`}
                   className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors ${
                     repeatMode !== 'off'
-                      ? 'text-[var(--accent)] bg-white/12'
-                      : 'text-white/65 hover:text-white'
+                      ? 'text-[var(--accent)] bg-[var(--accent-soft)] dark:bg-white/12'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:text-white/65 dark:hover:text-white'
                   }`}
                 >
                   {repeatMode === 'one' ? (
@@ -562,7 +570,7 @@ export const FullScreenPlayer: React.FC = () => {
 
               {/* Volume Control */}
               {isVolumeReadOnly ? (
-                <div className="flex items-center gap-2.5 px-1 py-1.5 text-white/60">
+                <div className="flex items-center gap-2.5 px-1 py-1.5 text-zinc-600 dark:text-white/60">
                   <Volume2 className="w-4 h-4 shrink-0" />
                   <p className="text-xs leading-snug">
                     Use your iPhone side volume buttons to control playback volume.
@@ -574,7 +582,7 @@ export const FullScreenPlayer: React.FC = () => {
                     type="button"
                     onClick={toggleMute}
                     aria-label={settings.volume === 0 ? 'Unmute volume' : 'Mute volume'}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-zinc-600 hover:text-zinc-900 hover:bg-black/[0.06] dark:text-white/70 dark:hover:text-white dark:hover:bg-white/10 transition-colors shrink-0"
                   >
                     {settings.volume === 0 ? (
                       <VolumeX className="w-4 h-4" />
@@ -597,7 +605,7 @@ export const FullScreenPlayer: React.FC = () => {
                     className="echo-slider flex-1 h-8"
                     style={{
                       touchAction: 'none',
-                      backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.92) ${volumePct}%, rgba(255,255,255,0.22) ${volumePct}%)`,
+                      backgroundImage: `linear-gradient(to right, ${sliderActiveColor} ${volumePct}%, ${sliderTrackColor} ${volumePct}%)`,
                       backgroundSize: '100% 5px',
                       backgroundRepeat: 'no-repeat',
                       backgroundPosition: 'center',
@@ -611,7 +619,7 @@ export const FullScreenPlayer: React.FC = () => {
                       handleVolumeChange(Math.min(1, settings.volume + 0.1));
                     }}
                     aria-label="Increase volume"
-                    className="min-w-[42px] min-h-[40px] px-1.5 flex items-center justify-end rounded-lg text-[11px] font-semibold text-white/70 hover:text-white tabular-nums transition-colors shrink-0"
+                    className="min-w-[42px] min-h-[40px] px-1.5 flex items-center justify-end rounded-lg text-[11px] font-semibold text-zinc-600 hover:text-zinc-900 dark:text-white/70 dark:hover:text-white tabular-nums transition-colors shrink-0"
                   >
                     {volumePct}%
                   </button>
@@ -628,8 +636,8 @@ export const FullScreenPlayer: React.FC = () => {
                   }}
                   className={`min-h-[44px] px-3.5 rounded-xl flex items-center gap-2 text-xs font-semibold transition-colors ${
                     showLyrics
-                      ? 'bg-white/18 text-white'
-                      : 'bg-white/7 text-white/75 hover:bg-white/12 hover:text-white'
+                      ? 'bg-zinc-900 text-white dark:bg-white/18 dark:text-white'
+                      : 'bg-black/[0.06] text-zinc-700 hover:bg-black/[0.11] hover:text-zinc-900 dark:bg-white/7 dark:text-white/75 dark:hover:bg-white/12 dark:hover:text-white'
                   }`}
                 >
                   <FileText className="w-4 h-4" />
@@ -645,11 +653,11 @@ export const FullScreenPlayer: React.FC = () => {
                     setPlaybackRate(nextRate);
                   }}
                   aria-label="Change playback speed"
-                  className="min-h-[44px] px-3.5 rounded-xl bg-white/7 hover:bg-white/12 text-xs font-semibold text-white/75 hover:text-white tabular-nums transition-colors inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-black/[0.06] hover:bg-black/[0.11] text-zinc-700 hover:text-zinc-900 dark:bg-white/7 dark:hover:bg-white/12 text-xs font-semibold dark:text-white/75 dark:hover:text-white tabular-nums transition-colors inline-flex items-center gap-1.5"
                 >
                   <span>{settings.playbackRate}x Speed</span>
                   {sleepTimer !== null && (
-                    <span className="inline-flex items-center gap-1 text-[var(--accent)] pl-1 border-l border-white/15">
+                    <span className="inline-flex items-center gap-1 text-[var(--accent)] pl-1 border-l border-black/15 dark:border-white/15">
                       <Moon className="w-3 h-3" />
                       {typeof sleepTimer === 'number'
                         ? `${Math.ceil(sleepTimer / 60)}m`
@@ -664,7 +672,7 @@ export const FullScreenPlayer: React.FC = () => {
                     triggerHaptic('tap');
                     setQueueOpen(true);
                   }}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-white/7 hover:bg-white/12 text-xs font-semibold text-white/75 hover:text-white flex items-center gap-2 transition-colors"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-black/[0.06] hover:bg-black/[0.11] text-zinc-700 hover:text-zinc-900 dark:bg-white/7 dark:hover:bg-white/12 text-xs font-semibold dark:text-white/75 dark:hover:text-white flex items-center gap-2 transition-colors"
                 >
                   <ListMusic className="w-4 h-4" />
                   Queue
@@ -676,14 +684,14 @@ export const FullScreenPlayer: React.FC = () => {
           {/* More Options Sheet inside Full Player */}
           {showMoreMenu && (
             <div
-              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm"
               onClick={() => setShowMoreMenu(false)}
             >
               <div
-                className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[#151822] border-t sm:border border-white/10 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] text-white shadow-2xl"
+                className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[var(--surface-card)] border-t sm:border border-[var(--surface-hairline)] p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] text-zinc-900 dark:text-white shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden" />
+                <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto mb-4 sm:hidden" />
                 <button
                   type="button"
                   onClick={() => {
@@ -691,9 +699,9 @@ export const FullScreenPlayer: React.FC = () => {
                     setPlaylistTargetForSong(currentSong);
                     setShowMoreMenu(false);
                   }}
-                  className="w-full min-h-[48px] px-3 flex items-center gap-3 rounded-xl text-sm font-medium hover:bg-white/8 transition-colors text-left"
+                  className="w-full min-h-[48px] px-3 flex items-center gap-3 rounded-xl text-sm font-medium hover:bg-black/5 dark:hover:bg-white/8 transition-colors text-left"
                 >
-                  <ListPlus className="w-4 h-4 text-white/70" />
+                  <ListPlus className="w-4 h-4 text-zinc-500 dark:text-white/70" />
                   Add to Playlist
                 </button>
                 <button
@@ -703,9 +711,9 @@ export const FullScreenPlayer: React.FC = () => {
                     setInfoTargetSong(currentSong);
                     setShowMoreMenu(false);
                   }}
-                  className="w-full min-h-[48px] px-3 flex items-center gap-3 rounded-xl text-sm font-medium hover:bg-white/8 transition-colors text-left"
+                  className="w-full min-h-[48px] px-3 flex items-center gap-3 rounded-xl text-sm font-medium hover:bg-black/5 dark:hover:bg-white/8 transition-colors text-left"
                 >
-                  <Info className="w-4 h-4 text-white/70" />
+                  <Info className="w-4 h-4 text-zinc-500 dark:text-white/70" />
                   Track Info
                 </button>
                 <button
@@ -715,9 +723,9 @@ export const FullScreenPlayer: React.FC = () => {
                     setShowLyrics((v) => !v);
                     setShowMoreMenu(false);
                   }}
-                  className="w-full min-h-[48px] px-3 flex items-center gap-3 rounded-xl text-sm font-medium hover:bg-white/8 transition-colors text-left"
+                  className="w-full min-h-[48px] px-3 flex items-center gap-3 rounded-xl text-sm font-medium hover:bg-black/5 dark:hover:bg-white/8 transition-colors text-left"
                 >
-                  <FileText className="w-4 h-4 text-white/70" />
+                  <FileText className="w-4 h-4 text-zinc-500 dark:text-white/70" />
                   {showLyrics ? 'Show Album Art' : 'View Lyrics'}
                 </button>
                 <button
@@ -726,7 +734,7 @@ export const FullScreenPlayer: React.FC = () => {
                     triggerHaptic('tap');
                     setShowMoreMenu(false);
                   }}
-                  className="mt-2 w-full min-h-[44px] rounded-xl bg-white/10 text-sm font-semibold hover:bg-white/15 transition-colors"
+                  className="mt-2 w-full min-h-[44px] rounded-xl bg-black/[0.07] hover:bg-black/[0.12] dark:bg-white/10 dark:hover:bg-white/15 text-sm font-semibold transition-colors"
                 >
                   Close
                 </button>
