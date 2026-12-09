@@ -54,21 +54,21 @@ export const SongRow: React.FC<SongRowProps> = ({
 
   return (
     <div
-      className={`group relative flex items-center gap-3 px-2 py-2 rounded-2xl transition-colors select-none ${
+      className={`group relative flex items-center gap-2.5 px-2.5 sm:px-3.5 py-2 transition-colors select-none ${
         isCurrent
           ? 'bg-[var(--accent-soft)]'
-          : 'hover:bg-black/[0.035] dark:hover:bg-white/[0.04]'
+          : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.035]'
       }`}
     >
       <button
         type="button"
         {...longPressHandlers}
-        className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-xl"
+        className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-[52px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-xl"
       >
         {indexLabel !== undefined && (
           <span
-            className={`w-6 text-center text-xs font-medium tabular-nums shrink-0 ${
-              isCurrent ? 'text-[var(--accent)] font-semibold' : 'text-zinc-400 dark:text-zinc-500'
+            className={`w-6 text-center text-xs font-semibold tabular-nums shrink-0 ${
+              isCurrent ? 'text-[var(--accent)]' : 'text-zinc-400 dark:text-zinc-500'
             }`}
           >
             {indexLabel}
@@ -103,14 +103,14 @@ export const SongRow: React.FC<SongRowProps> = ({
         </div>
       </button>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-0.5 shrink-0">
         {trailingExtra}
 
         <button
           type="button"
           onClick={() => void toggleFavorite(song.id)}
           aria-label={song.isFavorite ? `Remove ${song.title} from favorites` : `Favorite ${song.title}`}
-          className={`min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl transition-colors ${
+          className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl transition-colors ${
             song.isFavorite
               ? 'text-[var(--accent)]'
               : 'text-zinc-400 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-300'
@@ -119,7 +119,7 @@ export const SongRow: React.FC<SongRowProps> = ({
           <Heart className="w-4 h-4" fill={song.isFavorite ? 'currentColor' : 'none'} />
         </button>
 
-        <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums w-10 text-right hidden sm:inline">
+        <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums w-11 text-right hidden sm:inline pr-1">
           {formatDuration(song.duration)}
         </span>
 

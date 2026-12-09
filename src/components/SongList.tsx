@@ -17,7 +17,7 @@ export const SongList: React.FC<SongListProps> = ({
 }) => {
   const queue = contextQueue ?? songs;
   return (
-    <div className="divide-y divide-black/[0.04] dark:divide-white/[0.05]">
+    <div className="divide-y divide-[var(--surface-hairline)] overflow-hidden rounded-3xl">
       {songs.map((song, idx) => (
         <SongRow
           key={song.id}

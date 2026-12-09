@@ -95,10 +95,10 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
         >
           <header className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
                 Playlists
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
                 {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'} saved locally
               </p>
             </div>
@@ -110,7 +110,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                 setArtworkDataUrl(undefined);
                 setShowCreateModal(true);
               }}
-              className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               New Playlist
@@ -152,7 +152,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                 <form
                   onSubmit={handleCreateSubmit}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
+                  className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[var(--surface-card)] border-t sm:border border-[var(--surface-hairline)] p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
                 >
                   <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-2 sm:hidden" />
 

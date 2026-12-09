@@ -255,7 +255,7 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     root.setAttribute('data-accent', settings.accent);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#0A0B0E' : '#F7F7F5');
+      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#090A0E' : '#F5F5F7');
     }
     try {
       localStorage.setItem('echoplay_theme', settings.theme);
@@ -264,6 +264,41 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     setHapticsEnabled(settings.hapticsEnabled ?? true);
   }, [settings.theme, settings.accent, settings.hapticsEnabled]);
+
+  // Listen for browser-dispatched hardware volume keys (where supported by platform/keyboard)
+  useEffect(() => {
+    if (isVolumeReadOnly) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'AudioVolumeUp' || e.key === 'VolumeUp') {
+        const nextVol = Math.min(1, Math.round((stateRef.current.settings.volume + 0.06) * 100) / 100);
+        playerService.setVolume(nextVol);
+        setSettings((prev) => {
+          const updated = { ...prev, volume: nextVol };
+          void saveUserSettings(updated);
+          return updated;
+        });
+      } else if (e.key === 'AudioVolumeDown' || e.key === 'VolumeDown') {
+        const nextVol = Math.max(0, Math.round((stateRef.current.settings.volume - 0.06) * 100) / 100);
+        playerService.setVolume(nextVol);
+        setSettings((prev) => {
+          const updated = { ...prev, volume: nextVol };
+          void saveUserSettings(updated);
+          return updated;
+        });
+      } else if (e.key === 'AudioVolumeMute' || e.key === 'VolumeMute') {
+        const currentVol = stateRef.current.settings.volume;
+        const nextVol = currentVol > 0 ? 0 : 0.8;
+        playerService.setVolume(nextVol);
+        setSettings((prev) => {
+          const updated = { ...prev, volume: nextVol };
+          void saveUserSettings(updated);
+          return updated;
+        });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isVolumeReadOnly]);
 
   const handleGainAnalyzed = useCallback((songId: string, gainDb: number) => {
     setSongs((prev) =>
@@ -480,8 +515,15 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             const restoredSong = loadedMap.get(validQueue[idx]);
             if (restoredSong) {
               const autoResume = loadedSettings.autoResumeEnabled ?? true;
+              const snapTime = snapshot.currentTime ?? 0;
+              const songPos = restoredSong.lastPosition ?? 0;
+              // Prefer >=3s timestamp from either snapshot or song record so sub-second preload glitches never wipe out resume position
               const resumePos = autoResume
-                ? snapshot.currentTime || restoredSong.lastPosition || 0
+                ? snapTime >= 3
+                  ? snapTime
+                  : songPos >= 3
+                    ? songPos
+                    : snapTime
                 : 0;
               setCurrentTime(resumePos);
               setDuration(restoredSong.duration || 0);
@@ -508,8 +550,9 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
-  // Persist Playback Snapshot (throttled while playing, immediate on pause/background/unload)
+  // Persist Playback Snapshot + Track Position (throttled while playing, immediate on pause/background/unload)
   const lastSnapshotTimeRef = useRef(0);
+  const lastSongPosWriteRef = useRef(0);
   useEffect(() => {
     if (!isHydrated) return;
     const autoResume = settings.autoResumeEnabled ?? true;
@@ -518,18 +561,25 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (now - lastSnapshotTimeRef.current < 1000 && isPlaying) return;
     lastSnapshotTimeRef.current = now;
     flushPlaybackSnapshot();
+
+    if (autoResume && currentSong && currentTime >= 3 && now - lastSongPosWriteRef.current >= 2000) {
+      lastSongPosWriteRef.current = now;
+      persistSongPosition(currentSong.id, currentTime, duration);
+    }
   }, [
     isHydrated,
-    currentSong?.id,
+    currentSong,
     queueIds,
     originalQueueIds,
     currentIndex,
     currentTime,
+    duration,
     shuffle,
     repeatMode,
     isPlaying,
     settings.autoResumeEnabled,
     flushPlaybackSnapshot,
+    persistSongPosition,
   ]);
 
   useEffect(() => {
@@ -685,6 +735,14 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     if (playerService.paused) {
+      const autoResume = stateRef.current.settings.autoResumeEnabled ?? true;
+      const expectedResume =
+        stateRef.current.currentTime >= 3
+          ? stateRef.current.currentTime
+          : song.lastPosition ?? 0;
+      if (autoResume && expectedResume >= 3 && playerService.currentTime < 2) {
+        playerService.ensureResumePosition(expectedResume);
+      }
       try {
         await playerService.play();
         setIsPlaying(!playerService.paused);
@@ -694,7 +752,9 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ids,
           stateRef.current.currentIndex,
           true,
-          playerService.currentTime || stateRef.current.currentTime || 0
+          autoResume && expectedResume >= 3
+            ? expectedResume
+            : playerService.currentTime || stateRef.current.currentTime || 0
         );
       }
     } else {
@@ -828,6 +888,13 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             'error'
           );
         }
+      },
+      onVolumeChange: (vol: number) => {
+        setSettings((prev) => {
+          const next = { ...prev, volume: vol };
+          void saveUserSettings(next);
+          return next;
+        });
       },
     });
 

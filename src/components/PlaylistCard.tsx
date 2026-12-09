@@ -25,9 +25,9 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
     <button
       type="button"
       onClick={() => onSelect(playlist)}
-      className="group text-left rounded-2xl p-2.5 bg-white/75 dark:bg-[#14161E]/90 border border-black/[0.06] dark:border-white/[0.07] hover:bg-white dark:hover:bg-[#1A1D27] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+      className="group text-left rounded-3xl p-2.5 bg-[var(--surface-card)] border border-[var(--surface-hairline)] hover:border-black/[0.15] dark:hover:border-white/[0.16] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none"
     >
-      <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-zinc-200 dark:bg-zinc-800">
+      <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-zinc-200 dark:bg-zinc-800/80">
         {playlist.artworkDataUrl ? (
           <img
             src={playlist.artworkDataUrl}
@@ -58,12 +58,12 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-[var(--accent-soft)] text-[var(--accent)]">
-            <ListMusic className="w-10 h-10 opacity-80" />
+            <ListMusic className="w-10 h-10 opacity-85" />
           </div>
         )}
       </div>
 
-      <div className="mt-2.5 px-0.5">
+      <div className="mt-2.5 px-1 pb-0.5">
         <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">
           {playlist.name}
         </p>

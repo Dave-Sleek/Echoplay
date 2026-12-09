@@ -5,15 +5,16 @@ import {
   Disc3,
   Heart,
   ListMusic,
+  Pause,
   Play,
   Plus,
   RotateCcw,
   Shuffle,
-  Sparkles,
 } from 'lucide-react';
 import { useEchoPlay } from '../context/EchoPlayContext';
 import { useLongPress } from '../hooks/useLongPress';
 import type { Playlist, Song } from '../types/music';
+import { getPaletteForKey } from '../utils/artwork';
 import { formatDuration, getTimeOfDayGreeting } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
 import { AlbumArtwork } from './AlbumArtwork';
@@ -24,9 +25,12 @@ import { SongList } from './SongList';
 
 const RecentPlayedCard: React.FC<{
   song: Song;
+  savedPosition?: number;
+  isCurrent?: boolean;
+  isPlaying?: boolean;
   onPlay: () => void;
   onLongPress: () => void;
-}> = ({ song, onPlay, onLongPress }) => {
+}> = ({ song, savedPosition, isCurrent, isPlaying, onPlay, onLongPress }) => {
   const handlers = useLongPress({
     onLongPress,
     onClick: () => {
@@ -35,32 +39,59 @@ const RecentPlayedCard: React.FC<{
     },
   });
 
+  const progressPct =
+    savedPosition && savedPosition >= 3 && song.duration > 0
+      ? Math.min(100, Math.max(4, (savedPosition / song.duration) * 100))
+      : 0;
+
   return (
     <button
       type="button"
       {...handlers}
-      className="group w-36 sm:w-40 shrink-0 text-left select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-2xl"
+      className="group w-36 sm:w-44 shrink-0 text-left select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-2xl"
     >
-      <div className="relative aspect-square rounded-2xl overflow-hidden shadow-md">
+      <div className="relative aspect-square rounded-2xl overflow-hidden shadow-md ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
         <AlbumArtwork
           artworkId={song.artworkId}
           fallbackKey={`${song.album}-${song.artist}`}
           alt={song.title}
           sizeClass="w-full h-full"
           radiusClass="rounded-2xl"
+          showEqualizer={Boolean(isCurrent)}
+          isPlaying={Boolean(isPlaying)}
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-end justify-end p-2.5"
+        >
+          <span className="w-9 h-9 rounded-full bg-white/95 text-zinc-900 shadow-lg flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+            <Play className="w-4 h-4 fill-current ml-0.5" />
+          </span>
+        </div>
+        {progressPct > 0 && (
+          <div className="pointer-events-none absolute bottom-0 inset-x-0 h-[3px] bg-black/35">
+            <div
+              className="h-full bg-[var(--accent)]"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        )}
       </div>
-      <p className="mt-2 text-sm font-semibold text-zinc-900 dark:text-white truncate">
+      <p
+        className={`mt-2.5 text-sm font-semibold truncate ${
+          isCurrent ? 'text-[var(--accent)]' : 'text-zinc-900 dark:text-white'
+        }`}
+      >
         {song.title}
       </p>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
         {song.artist}
       </p>
     </button>
   );
 };
 
-const RecentAddedCard: React.FC<{
+const RecentAddedRow: React.FC<{
   song: Song;
   onPlay: () => void;
   onLongPress: () => void;
@@ -77,16 +108,17 @@ const RecentAddedCard: React.FC<{
     <button
       type="button"
       {...handlers}
-      className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/75 dark:bg-[#13151B]/85 border border-black/[0.05] dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#191C25] text-left transition-colors min-h-[60px] select-none"
+      className="group flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] hover:border-black/[0.15] dark:hover:border-white/[0.16] text-left transition-all min-h-[68px] select-none shadow-[0_2px_8px_rgba(0,0,0,0.02)] dark:shadow-none"
     >
       <AlbumArtwork
         artworkId={song.artworkId}
         fallbackKey={`${song.album}-${song.artist}`}
         alt={song.title}
         sizeClass="w-12 h-12"
+        radiusClass="rounded-xl"
       />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">
+        <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:text-[var(--accent)] transition-colors">
           {song.title}
         </p>
         <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">
@@ -105,10 +137,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
   const {
     songs,
     playlists,
+    currentSong,
+    isPlaying,
+    currentTime,
+    duration,
+    settings,
     setImportModalOpen,
     setActiveTab,
+    setFullPlayerOpen,
     playSong,
     playList,
+    togglePlayPause,
     setActionSheetTarget,
   } = useEchoPlay();
 
@@ -139,6 +178,28 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
 
   const greeting = getTimeOfDayGreeting();
 
+  // Determine active session / resume hero song
+  const heroSong = currentSong ?? recentlyPlayed[0] ?? null;
+  const heroIsActiveSession = Boolean(currentSong && heroSong?.id === currentSong.id);
+  const autoResumeOn = settings.autoResumeEnabled ?? true;
+  const heroPosition = heroIsActiveSession
+    ? currentTime
+    : autoResumeOn
+      ? heroSong?.lastPosition ?? 0
+      : 0;
+  const heroDuration = heroIsActiveSession
+    ? duration > 0
+      ? duration
+      : heroSong?.duration || 0
+    : heroSong?.duration || 0;
+  const heroProgressPct =
+    heroDuration > 0
+      ? Math.min(100, Math.max(0, (heroPosition / heroDuration) * 100))
+      : 0;
+  const heroPalette = getPaletteForKey(
+    heroSong ? `${heroSong.album}-${heroSong.artist}` : 'echoplay'
+  );
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -147,7 +208,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
           <p className="text-xs font-semibold text-[var(--accent)] tracking-wide">
             {greeting}
           </p>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white text-balance">
+          <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white text-balance">
             Your music, your moment.
           </h1>
         </div>
@@ -184,7 +245,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-white/75 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07]">
+            <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)]">
               <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                 iPhone Files & iCloud
               </p>
@@ -192,7 +253,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                 Select multiple audio tracks at once using the native iOS file browser.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white/75 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07]">
+            <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)]">
               <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                 Lock Screen Controls
               </p>
@@ -200,7 +261,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                 Integrated Media Session artwork and controls for iPhone lock screen & AirPods.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white/75 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07]">
+            <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)]">
               <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                 Private Local Storage
               </p>
@@ -212,45 +273,169 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
         </div>
       ) : (
         <>
-          {/* Quick Play Banner */}
-          <div className="flex items-center justify-between gap-4 p-4 sm:p-5 rounded-3xl bg-white/80 dark:bg-[#141720] border border-black/[0.06] dark:border-white/[0.07]">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                Local Library
-              </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
-                {songs.length} {songs.length === 1 ? 'track' : 'tracks'} stored on this device
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('playPause');
-                  void playList(songs, 0, false);
-                }}
-                className="min-h-[44px] px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                Play All
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('playPause');
-                  void playList(songs, 0, true);
-                }}
-                className="min-h-[44px] px-4 rounded-xl bg-black/6 dark:bg-white/10 text-zinc-900 dark:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/15 transition-colors whitespace-nowrap"
-              >
-                <Shuffle className="w-4 h-4" />
-                Shuffle
-              </button>
+          {/* Continue Listening / Quick Play Top Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {heroSong && (
+              <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-4 sm:p-5 shadow-[0_6px_24px_rgba(0,0,0,0.04)] dark:shadow-none">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-20 dark:opacity-30"
+                  style={{
+                    background: `radial-gradient(circle at 12% 20%, ${heroPalette.bg2} 0%, transparent 65%)`,
+                  }}
+                />
+                <div className="relative flex flex-col justify-between gap-4 h-full">
+                  <div className="flex items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('tap');
+                        if (heroIsActiveSession) {
+                          setFullPlayerOpen(true);
+                        } else {
+                          void playSong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : songs);
+                        }
+                      }}
+                      className="shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      aria-label={`Open ${heroSong.title}`}
+                    >
+                      <AlbumArtwork
+                        artworkId={heroSong.artworkId}
+                        fallbackKey={`${heroSong.album}-${heroSong.artist}`}
+                        alt={heroSong.title}
+                        sizeClass="w-16 h-16 sm:w-20 sm:h-20"
+                        radiusClass="rounded-2xl"
+                        className="shadow-lg"
+                        showEqualizer={heroIsActiveSession}
+                        isPlaying={isPlaying}
+                      />
+                    </button>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                        {isPlaying && heroIsActiveSession
+                          ? 'Now Playing'
+                          : heroPosition >= 3
+                            ? `Resume · ${formatDuration(heroPosition)}`
+                            : 'Ready to Play'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('tap');
+                          if (heroIsActiveSession) {
+                            setFullPlayerOpen(true);
+                          } else {
+                            void playSong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : songs);
+                          }
+                        }}
+                        className="block w-full text-left mt-0.5 focus-visible:outline-none"
+                      >
+                        <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white truncate">
+                          {heroSong.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 truncate">
+                          {heroSong.artist}
+                        </p>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('playPause');
+                        if (heroIsActiveSession) {
+                          void togglePlayPause();
+                        } else {
+                          void playSong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : songs);
+                        }
+                      }}
+                      aria-label={
+                        heroIsActiveSession && isPlaying
+                          ? `Pause ${heroSong.title}`
+                          : `Resume ${heroSong.title}`
+                      }
+                      className="min-h-[48px] min-w-[48px] sm:px-5 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95 shrink-0"
+                    >
+                      {heroIsActiveSession && isPlaying ? (
+                        <>
+                          <Pause className="w-4 h-4 fill-current" />
+                          <span className="hidden sm:inline">Pause</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-4 h-4 fill-current ml-0.5" />
+                          <span className="hidden sm:inline">
+                            {heroPosition >= 3 ? 'Resume' : 'Play'}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {heroDuration > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="h-1.5 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.1] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
+                          style={{ width: `${heroProgressPct}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                        <span>{formatDuration(heroPosition)}</span>
+                        <span>{formatDuration(heroDuration)}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div
+              className={`${
+                heroSong ? 'lg:col-span-5' : 'lg:col-span-12'
+              } flex flex-col justify-between gap-4 p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] shadow-[0_6px_24px_rgba(0,0,0,0.03)] dark:shadow-none`}
+            >
+              <div>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white">
+                  Local Library
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  {songs.length} {songs.length === 1 ? 'track' : 'tracks'} ·{' '}
+                  {favorites.length} {favorites.length === 1 ? 'favorite' : 'favorites'} ·{' '}
+                  {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('playPause');
+                    void playList(songs, 0, false);
+                  }}
+                  className="flex-1 min-h-[46px] px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  Play All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('playPause');
+                    void playList(songs, 0, true);
+                  }}
+                  className="flex-1 min-h-[46px] px-4 rounded-2xl bg-black/[0.06] dark:bg-white/[0.09] text-zinc-900 dark:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/14 transition-colors whitespace-nowrap"
+                >
+                  <Shuffle className="w-4 h-4" />
+                  Shuffle
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Recently Played */}
           {recentlyPlayed.length > 0 && (
-            <section aria-labelledby="recent-played-heading" className="space-y-3">
+            <section aria-labelledby="recent-played-heading" className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <h2
                   id="recent-played-heading"
@@ -261,21 +446,28 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                 </h2>
               </div>
 
-              <div className="flex gap-3.5 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
-                {recentlyPlayed.map((song) => (
-                  <RecentPlayedCard
-                    key={song.id}
-                    song={song}
-                    onPlay={() => void playSong(song, recentlyPlayed)}
-                    onLongPress={() => setActionSheetTarget({ song })}
-                  />
-                ))}
+              <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
+                {recentlyPlayed.map((song) => {
+                  const isCurr = currentSong?.id === song.id;
+                  const savedPos = isCurr ? currentTime : autoResumeOn ? song.lastPosition : 0;
+                  return (
+                    <RecentPlayedCard
+                      key={song.id}
+                      song={song}
+                      savedPosition={savedPos}
+                      isCurrent={isCurr}
+                      isPlaying={isPlaying}
+                      onPlay={() => void playSong(song, recentlyPlayed)}
+                      onLongPress={() => setActionSheetTarget({ song })}
+                    />
+                  );
+                })}
               </div>
             </section>
           )}
 
           {/* Favorites */}
-          <section aria-labelledby="favorites-heading" className="space-y-3">
+          <section aria-labelledby="favorites-heading" className="space-y-3.5">
             <div className="flex items-center justify-between">
               <h2
                 id="favorites-heading"
@@ -285,35 +477,33 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                 Favorites
               </h2>
               {favorites.length > 0 && (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('playPause');
-                      void playList(favorites, 0, true);
-                    }}
-                    className="min-h-[40px] px-3 rounded-xl text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors inline-flex items-center gap-1"
-                  >
-                    <Shuffle className="w-3.5 h-3.5" />
-                    Shuffle Favorites
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('playPause');
+                    void playList(favorites, 0, true);
+                  }}
+                  className="min-h-[40px] px-3 rounded-xl text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors inline-flex items-center gap-1.5"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  Shuffle Favorites
+                </button>
               )}
             </div>
 
             {favorites.length === 0 ? (
-              <div className="p-5 rounded-2xl bg-white/65 dark:bg-[#13151B]/70 border border-black/[0.05] dark:border-white/[0.06] text-sm text-zinc-500 dark:text-zinc-400">
+              <div className="p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] text-sm text-zinc-500 dark:text-zinc-400">
                 Tap the heart icon on any song to save your favorites here.
               </div>
             ) : (
-              <div className="rounded-3xl bg-white/75 dark:bg-[#13151B]/85 border border-black/[0.05] dark:border-white/[0.06] p-2 sm:p-3">
+              <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden">
                 <SongList songs={favorites.slice(0, 5)} contextQueue={favorites} />
               </div>
             )}
           </section>
 
           {/* Recently Added */}
-          <section aria-labelledby="recently-added-heading" className="space-y-3">
+          <section aria-labelledby="recently-added-heading" className="space-y-3.5">
             <div className="flex items-center justify-between">
               <h2
                 id="recently-added-heading"
@@ -332,9 +522,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {recentlyAdded.slice(0, 6).map((song) => (
-                <RecentAddedCard
+                <RecentAddedRow
                   key={song.id}
                   song={song}
                   onPlay={() => void playSong(song, recentlyAdded)}
@@ -345,7 +535,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
           </section>
 
           {/* Playlists */}
-          <section aria-labelledby="home-playlists-heading" className="space-y-3">
+          <section aria-labelledby="home-playlists-heading" className="space-y-3.5">
             <div className="flex items-center justify-between">
               <h2
                 id="home-playlists-heading"
@@ -365,14 +555,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
             </div>
 
             {playlists.length === 0 ? (
-              <div className="p-5 rounded-2xl bg-white/65 dark:bg-[#13151B]/70 border border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between gap-3">
+              <div className="p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] flex items-center justify-between gap-3">
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
                   Organize your tracks into offline playlists.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('playlists')}
-                  className="min-h-[40px] px-3.5 rounded-xl bg-black/6 dark:bg-white/10 text-xs font-semibold text-zinc-900 dark:text-white whitespace-nowrap shrink-0"
+                  className="min-h-[44px] px-4 rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-semibold text-zinc-900 dark:text-white whitespace-nowrap shrink-0"
                 >
                   Create Playlist
                 </button>
@@ -392,7 +582,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
           </section>
 
           {/* All Songs */}
-          <section aria-labelledby="home-allsongs-heading" className="space-y-3">
+          <section aria-labelledby="home-allsongs-heading" className="space-y-3.5">
             <div className="flex items-center justify-between">
               <h2
                 id="home-allsongs-heading"
@@ -405,7 +595,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
               </span>
             </div>
 
-            <div className="rounded-3xl bg-white/75 dark:bg-[#13151B]/85 border border-black/[0.05] dark:border-white/[0.06] p-2 sm:p-3">
+            <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden">
               <SongList songs={songs} />
             </div>
           </section>

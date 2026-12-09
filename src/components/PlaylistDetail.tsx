@@ -257,7 +257,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
           }}
         />
       ) : (
-        <div className="divide-y divide-black/[0.04] dark:divide-white/[0.05]">
+        <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden divide-y divide-[var(--surface-hairline)]">
           {playlistSongs.map((song, idx) => (
             <SongRow
               key={`${song.id}-${idx}`}

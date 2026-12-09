@@ -18,6 +18,7 @@ export interface PlayerEventCallbacks {
   onPause: () => void;
   onEnded: () => void;
   onError: (message: string) => void;
+  onVolumeChange?: (volume: number) => void;
 }
 
 const SILENT_WAV_DATA_URI =
@@ -99,6 +100,8 @@ class AudioPlayerService {
   private untypedFallbackTriedForToken = -1;
   private lastValidTime = 0;
   private pendingResumeTime: number | null = null;
+  private pendingResumeGraceUntil = 0;
+  private ignoreVolumeEvents = false;
   private recoveryState: {
     token: number;
     promise: Promise<'recovered' | 'needs-gesture' | 'failed'>;
@@ -211,6 +214,25 @@ class AudioPlayerService {
   private attachDeckListeners(el: HTMLAudioElement, deckIdx: 0 | 1): void {
     const isActiveDeck = () => this.activeDeckIndex === deckIdx;
 
+    const applyPendingResume = () => {
+      if (!isActiveDeck()) return;
+      if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
+        const dur = Number.isFinite(el.duration) ? el.duration : 0;
+        const target =
+          dur > 0
+            ? Math.min(this.pendingResumeTime, Math.max(0, dur - 0.5))
+            : this.pendingResumeTime;
+        if (target > 0.25 && Math.abs((el.currentTime || 0) - target) > 0.75) {
+          try {
+            el.currentTime = target;
+            this.lastValidTime = target;
+          } catch {
+            // Will retry on canplay / playing
+          }
+        }
+      }
+    };
+
     el.addEventListener('loadedmetadata', () => {
       try {
         el.playbackRate = this.targetPlaybackRate;
@@ -218,24 +240,21 @@ class AudioPlayerService {
         // Ignore
       }
       if (!isActiveDeck()) return;
-
-      if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
-        const dur = Number.isFinite(el.duration) ? el.duration : 0;
-        const target =
-          dur > 0 ? Math.min(this.pendingResumeTime, Math.max(0, dur - 0.5)) : this.pendingResumeTime;
-        if (target > 0.25 && Math.abs((el.currentTime || 0) - target) > 0.75) {
-          try {
-            el.currentTime = target;
-            this.lastValidTime = target;
-          } catch {
-            // Will retry on play()
-          }
-        }
-      }
+      applyPendingResume();
 
       if (this.mode === 'html' && !this.isPriming) {
         this.callbacks?.onLoadedMetadata();
       }
+    });
+
+    el.addEventListener('canplay', () => {
+      if (!isActiveDeck()) return;
+      applyPendingResume();
+    });
+
+    el.addEventListener('playing', () => {
+      if (!isActiveDeck()) return;
+      applyPendingResume();
     });
 
     el.addEventListener('loadeddata', () => {
@@ -247,18 +266,43 @@ class AudioPlayerService {
 
     el.addEventListener('timeupdate', () => {
       if (!isActiveDeck()) return;
-      // Do not overwrite restored timestamp with 0 during startup silent preload
+      // Do not overwrite restored timestamp with 0 during startup silent preload or resume seek settle
       if (this.mode === 'html' && !this.isPriming && !this.isSilentPreload) {
-        if (Number.isFinite(el.currentTime) && el.currentTime > 0) {
-          this.lastValidTime = el.currentTime;
-          if (
-            this.pendingResumeTime !== null &&
-            Math.abs(el.currentTime - this.pendingResumeTime) < 2.5
-          ) {
+        if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
+          const diff = Math.abs((el.currentTime || 0) - this.pendingResumeTime);
+          if (diff >= 2.5) {
+            if (performance.now() < this.pendingResumeGraceUntil) {
+              applyPendingResume();
+              return;
+            }
+            this.pendingResumeTime = null;
+          } else {
             this.pendingResumeTime = null;
           }
         }
+        if (Number.isFinite(el.currentTime) && el.currentTime > 0) {
+          this.lastValidTime = el.currentTime;
+        }
         this.callbacks?.onTimeUpdate();
+      }
+    });
+
+    el.addEventListener('volumechange', () => {
+      if (
+        this.ignoreVolumeEvents ||
+        !isActiveDeck() ||
+        this.isPriming ||
+        this.fadingOutDeckIndex !== null
+      ) {
+        return;
+      }
+      // Only sync from native element volume when Web Audio isn't intentionally locking element volume to 1
+      if (!this.deckMediaSources[deckIdx]) {
+        const nextVol = Math.max(0, Math.min(1, el.muted ? 0 : el.volume));
+        if (Math.abs(nextVol - this.targetVolume) > 0.02) {
+          this.targetVolume = nextVol;
+          this.callbacks?.onVolumeChange?.(nextVol);
+        }
       }
     });
 
@@ -446,7 +490,12 @@ class AudioPlayerService {
       }
       return Math.max(0, Math.min(this.wbBuffer.duration, this.wbStartOffset));
     }
-    if (this.isSilentPreload && this.pendingResumeTime !== null) {
+    if (
+      this.pendingResumeTime !== null &&
+      this.pendingResumeTime > 0.25 &&
+      (this.isSilentPreload || performance.now() < this.pendingResumeGraceUntil) &&
+      (this.audio.currentTime || 0) < 2.5
+    ) {
       return this.pendingResumeTime;
     }
     return this.audio.currentTime || 0;
@@ -479,10 +528,39 @@ class AudioPlayerService {
 
   clearPendingResumeTime(): void {
     this.pendingResumeTime = null;
+    this.pendingResumeGraceUntil = 0;
+  }
+
+  ensureResumePosition(seconds: number): void {
+    if (!Number.isFinite(seconds) || seconds < 0.5) return;
+    if (this.mode === 'html' && (this.audio.currentTime || 0) < 2) {
+      this.pendingResumeTime = seconds;
+      this.lastValidTime = seconds;
+      try {
+        if (
+          Number.isFinite(this.audio.duration) &&
+          this.audio.duration > 0 &&
+          seconds < this.audio.duration
+        ) {
+          this.audio.currentTime = seconds;
+        }
+      } catch {
+        // Will enforce during play()
+      }
+    }
+  }
+
+  private getGainForVolume(val: number): number {
+    const clamped = Math.max(0, Math.min(1, val));
+    return clamped <= 0.005 ? 0 : Math.pow(clamped, 1.5);
   }
 
   private shouldUseAudioContext(): boolean {
-    return this.normalizationEnabled || this.hasActiveEq();
+    return (
+      this.normalizationEnabled ||
+      this.hasActiveEq() ||
+      (this.targetVolume < 0.99 && !isAppleTouchDevice())
+    );
   }
 
   primeAudioOnGesture(willReplaceSource = false): void {
@@ -655,6 +733,15 @@ class AudioPlayerService {
         const source = this.audioCtx.createMediaElementSource(this.decks[idx]);
         source.connect(this.deckGains[idx]!);
         this.deckMediaSources[idx] = source;
+        // Keep raw HTMLAudioElement at unity gain once captured by Web Audio masterVolumeNode
+        this.ignoreVolumeEvents = true;
+        try {
+          this.decks[idx].volume = 1;
+        } catch {
+          // Ignore iOS read-only volume
+        } finally {
+          this.ignoreVolumeEvents = false;
+        }
       };
 
       if (attachActiveDeck) {
@@ -665,8 +752,7 @@ class AudioPlayerService {
       }
 
       if (this.masterVolumeNode) {
-        this.masterVolumeNode.gain.value =
-          this.mode === 'webaudio' ? this.targetVolume : 1;
+        this.masterVolumeNode.gain.value = this.getGainForVolume(this.targetVolume);
       }
 
       if (this.audioCtx.state !== 'running') {
@@ -1479,10 +1565,22 @@ class AudioPlayerService {
       }
     };
 
+    if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
+      this.pendingResumeGraceUntil = performance.now() + 2600;
+    }
+
     const attemptPlay = async () => {
       enforceResumeTimestamp();
       await this.audio.play();
       enforceResumeTimestamp();
+      // Schedule an extra microtask/frame check in case mobile decoders seek only after playback starts
+      if (this.pendingResumeTime !== null && this.pendingResumeTime > 0.25) {
+        window.setTimeout(() => {
+          if (token === this.loadToken && !this.audio.paused) {
+            enforceResumeTimestamp();
+          }
+        }, 120);
+      }
       this.isAudioUnlocked = true;
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'playing';
@@ -1614,15 +1712,46 @@ class AudioPlayerService {
   setVolume(val: number): void {
     const clamped = Math.max(0, Math.min(1, val));
     this.targetVolume = clamped;
-    if (this.masterVolumeNode) {
-      this.masterVolumeNode.gain.value = this.mode === 'webaudio' ? clamped : 1;
+
+    // On Android/Desktop, HTMLAudioElement.volume is often ignored by system media stream.
+    // Engaging masterVolumeNode when < 0.99 guarantees real software volume attenuation.
+    if (
+      !isAppleTouchDevice() &&
+      clamped < 0.99 &&
+      this.mode === 'html' &&
+      (this.isAudioUnlocked || !this.paused || Boolean(this.audioCtx))
+    ) {
+      this.ensureAudioContextGraph(true, false);
     }
-    for (const deck of this.decks) {
-      try {
-        deck.volume = clamped;
-      } catch {
-        // iOS Safari hardware volume
+
+    const targetGain = this.getGainForVolume(clamped);
+    if (this.masterVolumeNode) {
+      if (this.audioCtx) {
+        try {
+          this.masterVolumeNode.gain.setTargetAtTime(
+            targetGain,
+            this.audioCtx.currentTime,
+            0.02
+          );
+        } catch {
+          this.masterVolumeNode.gain.value = targetGain;
+        }
+      } else {
+        this.masterVolumeNode.gain.value = targetGain;
       }
+    }
+
+    this.ignoreVolumeEvents = true;
+    try {
+      this.decks.forEach((deck, idx) => {
+        try {
+          deck.volume = this.deckMediaSources[idx] ? 1 : clamped;
+        } catch {
+          // iOS Safari hardware volume
+        }
+      });
+    } finally {
+      this.ignoreVolumeEvents = false;
     }
   }
 

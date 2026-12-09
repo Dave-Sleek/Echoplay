@@ -6,6 +6,7 @@ import {
   Info,
   ListMusic,
   ListPlus,
+  Moon,
   MoreHorizontal,
   Pause,
   Play,
@@ -14,6 +15,7 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
+  Volume1,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -43,6 +45,7 @@ export const FullScreenPlayer: React.FC = () => {
     repeatMode,
     settings,
     isVolumeReadOnly,
+    sleepTimer,
     isFullPlayerOpen,
     setFullPlayerOpen,
     setQueueOpen,
@@ -65,6 +68,11 @@ export const FullScreenPlayer: React.FC = () => {
   const [showLyrics, setShowLyrics] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [slideDirection, setSlideDirection] = useState<number>(1);
+  const lastNonZeroVolumeRef = useRef<number>(settings.volume > 0 ? settings.volume : 0.8);
+
+  if (settings.volume > 0.02) {
+    lastNonZeroVolumeRef.current = settings.volume;
+  }
 
   const didDragRef = useRef(false);
   const thresholdCrossedRef = useRef(false);
@@ -185,32 +193,51 @@ export const FullScreenPlayer: React.FC = () => {
     }
   };
 
+  const handleVolumeChange = (val: number) => {
+    const clamped = Math.max(0, Math.min(1, val));
+    if (clamped > 0.02) {
+      lastNonZeroVolumeRef.current = clamped;
+    }
+    setVolume(clamped);
+  };
+
+  const toggleMute = () => {
+    triggerHaptic('tap');
+    if (settings.volume > 0.01) {
+      lastNonZeroVolumeRef.current = settings.volume;
+      setVolume(0);
+    } else {
+      setVolume(lastNonZeroVolumeRef.current || 0.8);
+    }
+  };
+
   const rates = [0.75, 1, 1.25, 1.5];
+  const volumePct = Math.round(settings.volume * 100);
 
   return (
     <AnimatePresence>
       {isFullPlayerOpen && currentSong && (
         <motion.div
           key="fullscreen-player"
-          initial={{ y: '100%', opacity: 0.9, scale: 0.985 }}
+          initial={{ y: '100%', opacity: 0.92, scale: 0.985 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: '100%', opacity: 0.9, scale: 0.985 }}
+          exit={{ y: '100%', opacity: 0.92, scale: 0.985 }}
           transition={{
             type: 'spring' as const,
             stiffness: 350,
             damping: 33,
             mass: 0.85,
           }}
-          className="fixed inset-0 z-50 flex flex-col bg-[#0C0D12] text-white overflow-hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-[#090A0E] text-white overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Now Playing"
         >
-          {/* Ambient radial artwork wash */}
+          {/* Ambient multi-stop radial artwork wash */}
           <div
-            className="pointer-events-none absolute inset-0 opacity-65"
+            className="pointer-events-none absolute inset-0 opacity-75"
             style={{
-              background: `radial-gradient(circle at 50% 24%, ${palette.bg2} 0%, ${palette.bg1} 48%, #0A0B0E 100%)`,
+              background: `radial-gradient(ellipse 90% 55% at 50% 20%, ${palette.bg2} 0%, ${palette.bg1} 42%, #090A0E 92%)`,
             }}
           />
 
@@ -229,13 +256,13 @@ export const FullScreenPlayer: React.FC = () => {
                 triggerHaptic('tap');
                 setFullPlayerOpen(false);
               }}
-              className="w-full flex justify-center py-1 cursor-pointer select-none"
+              className="w-full flex justify-center py-1.5 cursor-pointer select-none"
               aria-label="Dismiss full player"
             >
               <div className="w-10 h-1.5 rounded-full bg-white/25 hover:bg-white/40 active:bg-white/50 transition-colors" />
             </div>
 
-            <header className="flex items-center justify-between pt-1">
+            <header className="flex items-center justify-between pt-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -252,7 +279,7 @@ export const FullScreenPlayer: React.FC = () => {
                 <p className="text-[11px] font-semibold tracking-wider uppercase text-white/60">
                   Now Playing
                 </p>
-                <p className="text-xs text-white/80 truncate max-w-[200px] sm:max-w-xs">
+                <p className="text-xs text-white/85 truncate max-w-[200px] sm:max-w-xs">
                   {currentSong.album}
                 </p>
               </div>
@@ -276,10 +303,10 @@ export const FullScreenPlayer: React.FC = () => {
             initial={{ y: 22, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.06, duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 flex-1 flex flex-col justify-between max-w-xl w-full mx-auto px-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] pt-1 overflow-y-auto"
+            className="relative z-10 flex-1 flex flex-col justify-between max-w-xl w-full mx-auto px-6 pb-[calc(22px+env(safe-area-inset-bottom,0px))] pt-1 overflow-y-auto"
           >
             {/* Artwork / Lyrics Toggle View with Gesture Carousel */}
-            <div className="flex-1 flex flex-col items-center justify-center py-2 sm:py-3 min-h-[320px]">
+            <div className="flex-1 flex flex-col items-center justify-center py-2 sm:py-3 min-h-[300px]">
               <AnimatePresence mode="wait" initial={false}>
                 {showLyrics ? (
                   <SpotifyLyricsPanel
@@ -303,62 +330,66 @@ export const FullScreenPlayer: React.FC = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.2 }}
-                    className="relative w-full max-w-[310px] sm:max-w-[360px] aspect-square flex items-center justify-center"
+                    className="relative w-full max-w-[304px] sm:max-w-[356px] aspect-square flex items-center justify-center"
                   >
-                  {/* Next Track HUD Pill (revealed when swiping left) */}
-                  <motion.div
-                    style={{ opacity: nextIndicatorOpacity, scale: nextIndicatorScale }}
-                    className="pointer-events-none absolute right-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
-                  >
-                    <span>Next</span>
-                    <SkipForward className="w-3.5 h-3.5 text-[var(--accent)]" />
-                  </motion.div>
-
-                  {/* Previous Track HUD Pill (revealed when swiping right) */}
-                  <motion.div
-                    style={{ opacity: prevIndicatorOpacity, scale: prevIndicatorScale }}
-                    className="pointer-events-none absolute left-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
-                  >
-                    <SkipBack className="w-3.5 h-3.5 text-[var(--accent)]" />
-                    <span>Previous</span>
-                  </motion.div>
-
-                  {/* Animated & Draggable Artwork Carousel Item */}
-                  <AnimatePresence mode="popLayout" custom={slideDirection} initial={false}>
+                    {/* Next Track HUD */}
                     <motion.div
-                      key={currentSong.id}
-                      custom={slideDirection}
-                      variants={artworkVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      drag="x"
-                      dragDirectionLock
-                      dragConstraints={{ left: 0, right: 0 }}
-                      dragElastic={0.45}
-                      dragSnapToOrigin
-                      onDragStart={handleDragStart}
-                      onDrag={handleDrag}
-                      onDragEnd={handleDragEnd}
-                      {...artworkLongPress}
-                      style={{ touchAction: 'pan-y' }}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Swipe left for next track, swipe right for previous track. Currently playing: ${currentSong.title}`}
-                      className={`w-full h-full select-none cursor-grab active:cursor-grabbing will-change-transform transition-transform duration-300 ease-out focus:outline-none ${
-                        isPlaying ? 'scale-100' : 'scale-[0.93]'
-                      }`}
+                      style={{ opacity: nextIndicatorOpacity, scale: nextIndicatorScale }}
+                      className="pointer-events-none absolute right-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
                     >
-                      <AlbumArtwork
-                        artworkId={currentSong.artworkId}
-                        fallbackKey={`${currentSong.album}-${currentSong.artist}`}
-                        alt={`${currentSong.title} cover art`}
-                        sizeClass="w-full h-full"
-                        radiusClass="rounded-3xl"
-                        className="shadow-[0_24px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10 pointer-events-none"
-                      />
+                      <span>Next</span>
+                      <SkipForward className="w-3.5 h-3.5 text-[var(--accent)]" />
                     </motion.div>
-                  </AnimatePresence>
+
+                    {/* Previous Track HUD */}
+                    <motion.div
+                      style={{ opacity: prevIndicatorOpacity, scale: prevIndicatorScale }}
+                      className="pointer-events-none absolute left-2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xl"
+                    >
+                      <SkipBack className="w-3.5 h-3.5 text-[var(--accent)]" />
+                      <span>Previous</span>
+                    </motion.div>
+
+                    {/* Animated & Draggable Artwork Carousel Item */}
+                    <AnimatePresence mode="popLayout" custom={slideDirection} initial={false}>
+                      <motion.div
+                        key={currentSong.id}
+                        custom={slideDirection}
+                        variants={artworkVariants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        drag="x"
+                        dragDirectionLock
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.45}
+                        dragSnapToOrigin
+                        onDragStart={handleDragStart}
+                        onDrag={handleDrag}
+                        onDragEnd={handleDragEnd}
+                        {...artworkLongPress}
+                        style={{ touchAction: 'pan-y' }}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Swipe left for next track, swipe right for previous track. Currently playing: ${currentSong.title}`}
+                        className={`w-full h-full select-none cursor-grab active:cursor-grabbing will-change-transform transition-all duration-300 ease-out focus:outline-none ${
+                          isPlaying ? 'scale-100 opacity-100' : 'scale-[0.94] opacity-90'
+                        }`}
+                      >
+                        <AlbumArtwork
+                          artworkId={currentSong.artworkId}
+                          fallbackKey={`${currentSong.album}-${currentSong.artist}`}
+                          alt={`${currentSong.title} cover art`}
+                          sizeClass="w-full h-full"
+                          radiusClass="rounded-3xl"
+                          className={`pointer-events-none ring-1 ring-white/12 transition-shadow duration-300 ${
+                            isPlaying
+                              ? 'shadow-[0_28px_65px_rgba(0,0,0,0.65)]'
+                              : 'shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+                          }`}
+                        />
+                      </motion.div>
+                    </AnimatePresence>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -373,7 +404,7 @@ export const FullScreenPlayer: React.FC = () => {
 
             {/* Track Meta & Controls */}
             <div className="space-y-4 pt-1">
-              {/* Title, Artist, Favorite with smooth slide transition */}
+              {/* Title, Artist, Favorite */}
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1 overflow-hidden">
                   <AnimatePresence mode="popLayout" custom={slideDirection} initial={false}>
@@ -402,8 +433,8 @@ export const FullScreenPlayer: React.FC = () => {
                   }
                   className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors shrink-0 ${
                     currentSong.isFavorite
-                      ? 'text-[var(--accent)] bg-white/10'
-                      : 'text-white/70 hover:text-white bg-white/5'
+                      ? 'text-[var(--accent)] bg-white/12'
+                      : 'text-white/70 hover:text-white bg-white/6'
                   }`}
                 >
                   <Heart
@@ -427,6 +458,10 @@ export const FullScreenPlayer: React.FC = () => {
                     setIsScrubbing(true);
                     setScrubValue(currentTime);
                   }}
+                  onInput={(e) => {
+                    const val = Number((e.target as HTMLInputElement).value);
+                    setScrubValue(val);
+                  }}
                   onChange={(e) => {
                     const val = Number(e.target.value);
                     setScrubValue(val);
@@ -441,15 +476,16 @@ export const FullScreenPlayer: React.FC = () => {
                     seekTo(scrubValue);
                     setIsScrubbing(false);
                   }}
-                  className="echo-slider w-full h-6"
+                  className="echo-slider w-full h-8"
                   style={{
+                    touchAction: 'none',
                     backgroundImage: `linear-gradient(to right, #ffffff ${progressPct}%, rgba(255,255,255,0.22) ${progressPct}%)`,
-                    backgroundSize: '100% 4px',
+                    backgroundSize: '100% 5px',
                     backgroundRepeat: 'no-repeat',
                     backgroundPosition: 'center',
                   }}
                 />
-                <div className="flex items-center justify-between text-xs text-white/60 tabular-nums -mt-0.5">
+                <div className="flex items-center justify-between text-xs text-white/60 tabular-nums -mt-1">
                   <span>{formatDuration(displayedTime)}</span>
                   <span>{formatDuration(effectiveDuration)}</span>
                 </div>
@@ -463,7 +499,7 @@ export const FullScreenPlayer: React.FC = () => {
                   aria-label={shuffle ? 'Disable shuffle' : 'Enable shuffle'}
                   aria-pressed={shuffle}
                   className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors ${
-                    shuffle ? 'text-[var(--accent)] bg-white/10' : 'text-white/65 hover:text-white'
+                    shuffle ? 'text-[var(--accent)] bg-white/12' : 'text-white/65 hover:text-white'
                   }`}
                 >
                   <Shuffle className="w-5 h-5" />
@@ -485,7 +521,7 @@ export const FullScreenPlayer: React.FC = () => {
                   type="button"
                   onClick={() => void togglePlayPause()}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="w-[68px] h-[68px] flex items-center justify-center rounded-full bg-white text-[#0A0B0E] shadow-xl hover:scale-[1.03] active:scale-95 transition-transform"
+                  className="w-[68px] h-[68px] flex items-center justify-center rounded-full bg-white text-[#090A0E] shadow-xl hover:scale-[1.03] active:scale-95 transition-transform"
                 >
                   {isPlaying ? (
                     <Pause className="w-7 h-7 fill-current" />
@@ -512,7 +548,7 @@ export const FullScreenPlayer: React.FC = () => {
                   aria-label={`Repeat mode: ${repeatMode}`}
                   className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors ${
                     repeatMode !== 'off'
-                      ? 'text-[var(--accent)] bg-white/10'
+                      ? 'text-[var(--accent)] bg-white/12'
                       : 'text-white/65 hover:text-white'
                   }`}
                 >
@@ -525,40 +561,65 @@ export const FullScreenPlayer: React.FC = () => {
               </div>
 
               {/* Volume Control */}
-              <div className="flex items-center gap-3 px-1">
-                {settings.volume === 0 && !isVolumeReadOnly ? (
-                  <VolumeX className="w-4 h-4 text-white/55 shrink-0" />
-                ) : (
-                  <Volume2 className="w-4 h-4 text-white/55 shrink-0" />
-                )}
-                {isVolumeReadOnly ? (
-                  <p className="text-xs text-white/55">
-                    Use your iPhone side volume buttons to adjust volume
+              {isVolumeReadOnly ? (
+                <div className="flex items-center gap-2.5 px-1 py-1.5 text-white/60">
+                  <Volume2 className="w-4 h-4 shrink-0" />
+                  <p className="text-xs leading-snug">
+                    Use your iPhone side volume buttons to control playback volume.
                   </p>
-                ) : (
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 px-0.5">
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={settings.volume === 0 ? 'Unmute volume' : 'Mute volume'}
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                  >
+                    {settings.volume === 0 ? (
+                      <VolumeX className="w-4 h-4" />
+                    ) : settings.volume < 0.45 ? (
+                      <Volume1 className="w-4 h-4" />
+                    ) : (
+                      <Volume2 className="w-4 h-4" />
+                    )}
+                  </button>
+
                   <input
                     type="range"
                     min={0}
                     max={1}
-                    step={0.02}
+                    step={0.01}
                     value={settings.volume}
                     aria-label="Volume"
-                    onChange={(e) => setVolume(Number(e.target.value))}
-                    className="echo-slider flex-1 h-6"
+                    onInput={(e) => handleVolumeChange(Number((e.target as HTMLInputElement).value))}
+                    onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                    className="echo-slider flex-1 h-8"
                     style={{
-                      backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.85) ${
-                        settings.volume * 100
-                      }%, rgba(255,255,255,0.2) ${settings.volume * 100}%)`,
-                      backgroundSize: '100% 4px',
+                      touchAction: 'none',
+                      backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.92) ${volumePct}%, rgba(255,255,255,0.22) ${volumePct}%)`,
+                      backgroundSize: '100% 5px',
                       backgroundRepeat: 'no-repeat',
                       backgroundPosition: 'center',
                     }}
                   />
-                )}
-              </div>
 
-              {/* Bottom Utility Bar: Lyrics, Speed, Queue */}
-              <div className="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('selection');
+                      handleVolumeChange(Math.min(1, settings.volume + 0.1));
+                    }}
+                    aria-label="Increase volume"
+                    className="min-w-[42px] min-h-[40px] px-1.5 flex items-center justify-end rounded-lg text-[11px] font-semibold text-white/70 hover:text-white tabular-nums transition-colors shrink-0"
+                  >
+                    {volumePct}%
+                  </button>
+                </div>
+              )}
+
+              {/* Bottom Utility Bar: Lyrics, Speed, Sleep Timer (when active), Queue */}
+              <div className="flex items-center justify-between gap-2 pt-0.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -568,7 +629,7 @@ export const FullScreenPlayer: React.FC = () => {
                   className={`min-h-[44px] px-3.5 rounded-xl flex items-center gap-2 text-xs font-semibold transition-colors ${
                     showLyrics
                       ? 'bg-white/18 text-white'
-                      : 'bg-white/6 text-white/75 hover:bg-white/12 hover:text-white'
+                      : 'bg-white/7 text-white/75 hover:bg-white/12 hover:text-white'
                   }`}
                 >
                   <FileText className="w-4 h-4" />
@@ -584,9 +645,17 @@ export const FullScreenPlayer: React.FC = () => {
                     setPlaybackRate(nextRate);
                   }}
                   aria-label="Change playback speed"
-                  className="min-h-[44px] px-3.5 rounded-xl bg-white/6 hover:bg-white/12 text-xs font-semibold text-white/75 hover:text-white tabular-nums transition-colors"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-white/7 hover:bg-white/12 text-xs font-semibold text-white/75 hover:text-white tabular-nums transition-colors inline-flex items-center gap-1.5"
                 >
-                  {settings.playbackRate}x Speed
+                  <span>{settings.playbackRate}x Speed</span>
+                  {sleepTimer !== null && (
+                    <span className="inline-flex items-center gap-1 text-[var(--accent)] pl-1 border-l border-white/15">
+                      <Moon className="w-3 h-3" />
+                      {typeof sleepTimer === 'number'
+                        ? `${Math.ceil(sleepTimer / 60)}m`
+                        : '1T'}
+                    </span>
+                  )}
                 </button>
 
                 <button
@@ -595,7 +664,7 @@ export const FullScreenPlayer: React.FC = () => {
                     triggerHaptic('tap');
                     setQueueOpen(true);
                   }}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-white/6 hover:bg-white/12 text-xs font-semibold text-white/75 hover:text-white flex items-center gap-2 transition-colors"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-white/7 hover:bg-white/12 text-xs font-semibold text-white/75 hover:text-white flex items-center gap-2 transition-colors"
                 >
                   <ListMusic className="w-4 h-4" />
                   Queue
@@ -611,7 +680,7 @@ export const FullScreenPlayer: React.FC = () => {
               onClick={() => setShowMoreMenu(false)}
             >
               <div
-                className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[#181B24] border-t sm:border border-white/10 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] text-white shadow-2xl"
+                className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[#151822] border-t sm:border border-white/10 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] text-white shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden" />

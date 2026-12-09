@@ -9,6 +9,7 @@ import {
 } from 'motion/react';
 import { useEchoPlay } from '../context/EchoPlayContext';
 import { useLongPress } from '../hooks/useLongPress';
+import { getPaletteForKey } from '../utils/artwork';
 import { formatDuration } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
 import { AlbumArtwork } from './AlbumArtwork';
@@ -113,15 +114,21 @@ export const MiniPlayer: React.FC = () => {
     }
   };
 
+  const effectiveDuration = duration > 0 ? duration : currentSong?.duration || 0;
   const progress =
-    duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+    effectiveDuration > 0
+      ? Math.min(100, Math.max(0, (currentTime / effectiveDuration) * 100))
+      : 0;
+  const palette = getPaletteForKey(
+    currentSong ? `${currentSong.album}-${currentSong.artist}` : 'echoplay'
+  );
 
   return (
     <AnimatePresence>
       {currentSong && (
         <div
           key="mini-player-wrapper"
-          className="fixed left-0 right-0 lg:left-64 z-30 bottom-[calc(64px+env(safe-area-inset-bottom,0px))] lg:bottom-0 px-2.5 pb-1.5 lg:px-4 lg:pb-3 pointer-events-none"
+          className="fixed left-0 right-0 lg:left-64 z-30 bottom-[calc(64px+env(safe-area-inset-bottom,0px))] lg:bottom-0 px-2.5 pb-1.5 lg:px-5 lg:pb-3.5 pointer-events-none"
         >
           <motion.div
             key={currentSong.id}
@@ -142,26 +149,35 @@ export const MiniPlayer: React.FC = () => {
             onDrag={handleDrag}
             onDragEnd={handleDragEnd}
             style={{ x, y, opacity, scale, touchAction: 'none' }}
-            className="pointer-events-auto relative overflow-hidden rounded-2xl bg-white/92 dark:bg-[#171922]/94 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] shadow-xl will-change-transform"
+            className="pointer-events-auto relative overflow-hidden rounded-2xl bg-white/94 dark:bg-[#14161F]/94 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.11] shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.5)] will-change-transform"
           >
+            {/* Subtle album palette tint */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-12 dark:opacity-22"
+              style={{
+                background: `radial-gradient(circle at 8% 50%, ${palette.bg2} 0%, transparent 55%)`,
+              }}
+            />
+
             {/* Progress bar at top edge */}
-            <div className="h-[2.5px] w-full bg-black/5 dark:bg-white/10">
+            <div className="relative h-[2.5px] w-full bg-black/5 dark:bg-white/10">
               <div
                 className="h-full bg-[var(--accent)] transition-[width] duration-150 ease-linear"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
-            {/* Subtle swipe-to-dismiss pill feedback badge */}
+            {/* Swipe-to-dismiss hint */}
             <motion.div
               style={{ opacity: dismissHintOpacity }}
-              className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 dark:text-red-400 text-[10px] font-semibold"
+              className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/15 text-red-500 dark:text-red-400 text-[10px] font-semibold"
             >
               <X className="w-2.5 h-2.5" />
               <span>Dismiss</span>
             </motion.div>
 
-            <div className="flex items-center justify-between gap-2 px-2.5 py-2 lg:px-4 lg:py-2.5">
+            <div className="relative flex items-center justify-between gap-2 px-2.5 py-2 lg:px-4 lg:py-2.5">
               {/* Tap area to expand full-screen player; long-press opens Queue; swipe to dismiss/expand */}
               <button
                 type="button"
@@ -174,23 +190,26 @@ export const MiniPlayer: React.FC = () => {
                   alt={currentSong.title}
                   sizeClass="w-11 h-11"
                   radiusClass="rounded-xl"
+                  showEqualizer={isPlaying}
+                  isPlaying={isPlaying}
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate leading-tight">
                     {currentSong.title}
                   </p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">
                     {currentSong.artist}
+                    {!isPlaying && currentTime >= 3 && ` · Paused at ${formatDuration(currentTime)}`}
                   </p>
                 </div>
               </button>
 
               <div
-                className="flex items-center gap-1 shrink-0"
+                className="flex items-center gap-0.5 shrink-0"
                 onPointerDown={(e) => e.stopPropagation()}
               >
                 <span className="hidden md:inline text-xs text-zinc-500 dark:text-zinc-400 tabular-nums mr-2">
-                  {formatDuration(currentTime)} / {formatDuration(duration)}
+                  {formatDuration(currentTime)} / {formatDuration(effectiveDuration)}
                 </span>
 
                 <button

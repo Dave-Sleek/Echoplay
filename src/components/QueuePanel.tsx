@@ -102,7 +102,7 @@ const QueueItemRow: React.FC<QueueItemRowProps> = ({
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         style={{ x, touchAction: 'pan-y' }}
-        className="relative flex items-center gap-2.5 px-2 py-1.5 rounded-2xl bg-white dark:bg-[#151821] hover:bg-zinc-50 dark:hover:bg-[#1B1F2B] transition-colors"
+        className="relative flex items-center gap-2.5 px-2 py-1.5 rounded-2xl bg-[var(--surface-card)] hover:bg-zinc-50 dark:hover:bg-[#191C26] transition-colors"
       >
         <button
           type="button"
@@ -206,7 +206,7 @@ export const QueuePanel: React.FC = () => {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#151821] border-t sm:border border-black/10 dark:border-white/10 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl h-[82dvh] flex flex-col"
+            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-[var(--surface-card)] border-t sm:border border-[var(--surface-hairline)] p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl h-[82dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 sm:hidden" />

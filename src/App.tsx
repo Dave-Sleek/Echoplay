@@ -75,19 +75,19 @@ const EchoPlayShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-[#F7F7F5] dark:bg-[#0A0B0E] text-[#121318] dark:text-[#F4F5F7] transition-colors">
+    <div className="min-h-dvh bg-[#F5F5F7] dark:bg-[#090A0E] text-[#121318] dark:text-[#F4F5F7] echo-canvas-wash transition-colors">
       <BottomNav />
 
       <main
-        className={`lg:pl-64 pt-[calc(16px+env(safe-area-inset-top,0px))] transition-all ${
+        className={`lg:pl-64 pt-[calc(16px+env(safe-area-inset-top,0px))] transition-[padding] duration-200 ${
           currentSong
-            ? 'pb-[calc(152px+env(safe-area-inset-bottom,0px))] lg:pb-28'
+            ? 'pb-[calc(154px+env(safe-area-inset-bottom,0px))] lg:pb-28'
             : 'pb-[calc(88px+env(safe-area-inset-bottom,0px))] lg:pb-12'
         }`}
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 overflow-x-hidden">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-2 overflow-x-hidden">
           {!isOnline && (
-            <div className="mb-4 px-3.5 py-2 rounded-2xl bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-medium flex items-center gap-2">
+            <div className="mb-5 px-4 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-medium flex items-center gap-2">
               <WifiOff className="w-3.5 h-3.5 shrink-0" />
               <span>Offline mode — Playing directly from local device storage.</span>
             </div>

@@ -70,16 +70,16 @@ export const SettingsView: React.FC = () => {
   return (
     <div className="space-y-7 max-w-3xl">
       <header>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
           Settings
         </h1>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
           Appearance, playback behavior, iPhone PWA installation, and local storage
         </p>
       </header>
 
       {/* Appearance & Theme */}
-      <section className="rounded-3xl bg-white/80 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07] p-5 space-y-5">
+      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-5">
         <h2 className="text-base font-bold text-zinc-900 dark:text-white">Appearance</h2>
 
         <div className="flex items-center justify-between gap-4">
@@ -157,7 +157,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Audio & Playback Preferences */}
-      <section className="rounded-3xl bg-white/80 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07] p-5 space-y-5">
+      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-5">
         <h2 className="text-base font-bold text-zinc-900 dark:text-white">
           Playback Preferences
         </h2>
@@ -357,7 +357,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* 5-Band Equalizer */}
-      <section className="rounded-3xl bg-white/80 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07] p-5 space-y-4">
+      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-zinc-900 dark:text-white">5-Band Equalizer</h2>
@@ -417,7 +417,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Crossfade & Sleep Timer */}
-      <section className="rounded-3xl bg-white/80 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07] p-5 space-y-5">
+      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-5">
         <h2 className="text-base font-bold text-zinc-900 dark:text-white">Transitions & Sleep Timer</h2>
 
         <div className="flex items-center justify-between gap-4">
@@ -530,7 +530,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Install on iPhone & Background Playback */}
-      <section className="rounded-3xl bg-white/80 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07] p-5 space-y-4">
+      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
             <Smartphone className="w-5 h-5 text-[var(--accent)]" />
@@ -569,7 +569,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Local Storage & Privacy */}
-      <section className="rounded-3xl bg-white/80 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07] p-5 space-y-4">
+      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-4">
         <div className="flex items-center gap-2.5">
           <HardDrive className="w-5 h-5 text-[var(--accent)]" />
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
@@ -644,7 +644,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* About EchoPlay */}
-      <section className="rounded-3xl bg-white/80 dark:bg-[#13151B] border border-black/[0.06] dark:border-white/[0.07] p-5 space-y-2">
+      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-2">
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-[var(--accent)]" />
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">About EchoPlay</h2>
