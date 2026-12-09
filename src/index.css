@@ -112,55 +112,12 @@
   transform-origin: bottom;
 }
 
-/* Full-screen Now Playing subtle breathing & ambient drift (compositor-only) */
-@keyframes echo-artwork-breathe {
-  0% {
-    transform: scale(1.03) translate3d(0%, 0%, 0);
-  }
-  33% {
-    transform: scale(1.09) translate3d(-1.2%, -0.8%, 0);
-  }
-  66% {
-    transform: scale(1.065) translate3d(1.1%, -1.2%, 0);
-  }
-  100% {
-    transform: scale(1.03) translate3d(0%, 0%, 0);
-  }
-}
-
-@keyframes echo-ambient-drift {
-  0%, 100% {
-    transform: translate3d(-4%, -3%, 0) scale(1.05);
-    opacity: 0.28;
-  }
-  50% {
-    transform: translate3d(4%, 3%, 0) scale(1.14);
-    opacity: 0.44;
-  }
-}
-
-.animate-artwork-breathe {
-  animation: echo-artwork-breathe 22s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-ambient-drift {
-  animation: echo-ambient-drift 16s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-eq-1,
   .animate-eq-2,
   .animate-eq-3 {
     animation: none;
     transform: scaleY(0.75);
-  }
-
-  .animate-artwork-breathe,
-  .animate-ambient-drift {
-    animation: none;
-    transform: none;
   }
 }
 
