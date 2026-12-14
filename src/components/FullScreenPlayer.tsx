@@ -275,7 +275,7 @@ export const FullScreenPlayer: React.FC = () => {
                   setFullPlayerOpen(false);
                 }}
                 aria-label="Minimize player"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/[0.06] hover:bg-black/[0.11] text-zinc-800 dark:bg-white/8 dark:hover:bg-white/15 dark:text-white transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full glass-pill text-zinc-800 dark:text-white transition-colors"
               >
                 <ChevronDown className="w-6 h-6" />
               </button>
@@ -296,7 +296,7 @@ export const FullScreenPlayer: React.FC = () => {
                   setShowMoreMenu(true);
                 }}
                 aria-label="More playback options"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/[0.06] hover:bg-black/[0.11] text-zinc-800 dark:bg-white/8 dark:hover:bg-white/15 dark:text-white transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full glass-pill text-zinc-800 dark:text-white transition-colors"
               >
                 <MoreHorizontal className="w-5 h-5" />
               </button>
@@ -636,8 +636,8 @@ export const FullScreenPlayer: React.FC = () => {
                   }}
                   className={`min-h-[44px] px-3.5 rounded-xl flex items-center gap-2 text-xs font-semibold transition-colors ${
                     showLyrics
-                      ? 'bg-zinc-900 text-white dark:bg-white/18 dark:text-white'
-                      : 'bg-black/[0.06] text-zinc-700 hover:bg-black/[0.11] hover:text-zinc-900 dark:bg-white/7 dark:text-white/75 dark:hover:bg-white/12 dark:hover:text-white'
+                      ? 'bg-zinc-900 text-white dark:bg-white/20 dark:text-white shadow-sm'
+                      : 'glass-pill text-zinc-700 hover:text-zinc-900 dark:text-white/80 dark:hover:text-white'
                   }`}
                 >
                   <FileText className="w-4 h-4" />
@@ -653,7 +653,7 @@ export const FullScreenPlayer: React.FC = () => {
                     setPlaybackRate(nextRate);
                   }}
                   aria-label="Change playback speed"
-                  className="min-h-[44px] px-3.5 rounded-xl bg-black/[0.06] hover:bg-black/[0.11] text-zinc-700 hover:text-zinc-900 dark:bg-white/7 dark:hover:bg-white/12 text-xs font-semibold dark:text-white/75 dark:hover:text-white tabular-nums transition-colors inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl glass-pill text-zinc-700 hover:text-zinc-900 text-xs font-semibold dark:text-white/80 dark:hover:text-white tabular-nums transition-colors inline-flex items-center gap-1.5"
                 >
                   <span>{settings.playbackRate}x Speed</span>
                   {sleepTimer !== null && (
@@ -672,7 +672,7 @@ export const FullScreenPlayer: React.FC = () => {
                     triggerHaptic('tap');
                     setQueueOpen(true);
                   }}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-black/[0.06] hover:bg-black/[0.11] text-zinc-700 hover:text-zinc-900 dark:bg-white/7 dark:hover:bg-white/12 text-xs font-semibold dark:text-white/75 dark:hover:text-white flex items-center gap-2 transition-colors"
+                  className="min-h-[44px] px-3.5 rounded-xl glass-pill text-zinc-700 hover:text-zinc-900 text-xs font-semibold dark:text-white/80 dark:hover:text-white flex items-center gap-2 transition-colors"
                 >
                   <ListMusic className="w-4 h-4" />
                   Queue
@@ -684,11 +684,11 @@ export const FullScreenPlayer: React.FC = () => {
           {/* More Options Sheet inside Full Player */}
           {showMoreMenu && (
             <div
-              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md"
               onClick={() => setShowMoreMenu(false)}
             >
               <div
-                className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[var(--surface-card)] border-t sm:border border-[var(--surface-hairline)] p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] text-zinc-900 dark:text-white shadow-2xl"
+                className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] text-zinc-900 dark:text-white shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto mb-4 sm:hidden" />
@@ -734,7 +734,7 @@ export const FullScreenPlayer: React.FC = () => {
                     triggerHaptic('tap');
                     setShowMoreMenu(false);
                   }}
-                  className="mt-2 w-full min-h-[44px] rounded-xl bg-black/[0.07] hover:bg-black/[0.12] dark:bg-white/10 dark:hover:bg-white/15 text-sm font-semibold transition-colors"
+                  className="mt-2 w-full min-h-[44px] rounded-xl glass-pill text-sm font-semibold transition-colors"
                 >
                   Close
                 </button>

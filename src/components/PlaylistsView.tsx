@@ -152,7 +152,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
                 <form
                   onSubmit={handleCreateSubmit}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[var(--surface-card)] border-t sm:border border-[var(--surface-hairline)] p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
+                  className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl glass-surface p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
                 >
                   <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-2 sm:hidden" />
 

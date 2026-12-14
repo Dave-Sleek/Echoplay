@@ -208,7 +208,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
               type="button"
               disabled={playlistSongs.length === 0}
               onClick={() => void playList(playlistSongs, 0, true)}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-black/6 dark:bg-white/9 hover:bg-black/10 dark:hover:bg-white/14 disabled:opacity-40 text-zinc-900 dark:text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl glass-pill disabled:opacity-40 text-zinc-900 dark:text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               <Shuffle className="w-4 h-4" />
               Shuffle
@@ -220,7 +220,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
                 setSongQuery('');
                 setShowAddSongs(true);
               }}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-black/10 dark:border-white/12 text-zinc-800 dark:text-zinc-200 hover:bg-black/4 dark:hover:bg-white/6 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl glass-pill text-zinc-800 dark:text-zinc-200 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               Add Songs
@@ -229,10 +229,10 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
               <button
                 type="button"
                 onClick={() => setIsReordering((v) => !v)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                   isReordering
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'border-black/10 dark:border-white/12 text-zinc-800 dark:text-zinc-200 hover:bg-black/4 dark:hover:bg-white/6'
+                    : 'glass-pill text-zinc-800 dark:text-zinc-200'
                 }`}
               >
                 <ArrowUpDown className="w-4 h-4" />
@@ -257,7 +257,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
           }}
         />
       ) : (
-        <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden divide-y divide-[var(--surface-hairline)]">
+        <div className="rounded-3xl glass-surface overflow-hidden divide-y divide-[var(--surface-hairline)]">
           {playlistSongs.map((song, idx) => (
             <SongRow
               key={`${song.id}-${idx}`}
@@ -306,7 +306,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
             aria-modal="true"
           >
           <div
-            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl h-[80dvh] flex flex-col"
+            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl glass-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl h-[80dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 sm:hidden" />
@@ -417,7 +417,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
           <form
             onSubmit={handleSaveEdit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-4"
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl glass-surface p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-zinc-900 dark:text-white">Edit Playlist</h3>

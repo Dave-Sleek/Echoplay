@@ -293,7 +293,7 @@ export const LibraryView: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden">
+        <div className="rounded-3xl glass-surface overflow-hidden">
           <SongList songs={ordered} showAlbum={false} numbered />
         </div>
       </div>
@@ -320,7 +320,7 @@ export const LibraryView: React.FC = () => {
         </button>
 
         {/* Artist Hero Header */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 p-5 sm:p-6 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)]">
+        <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 p-5 sm:p-6 rounded-3xl glass-surface">
           <AlbumArtwork
             artworkId={activeArtist.artworkId}
             fallbackKey={activeArtist.name}
@@ -349,7 +349,7 @@ export const LibraryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void playList(orderedArtistSongs, 0, false)}
-                className="min-h-[44px] px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
+                className="min-h-[44px] px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shadow-md shadow-[var(--accent)]/30"
               >
                 <Play className="w-4 h-4 fill-current" />
                 Play All
@@ -357,7 +357,7 @@ export const LibraryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void playList(orderedArtistSongs, 0, true)}
-                className="min-h-[44px] px-5 rounded-xl bg-black/[0.06] dark:bg-white/[0.09] text-zinc-900 dark:text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
+                className="min-h-[44px] px-5 rounded-xl glass-pill text-zinc-900 dark:text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
               >
                 <Shuffle className="w-4 h-4" />
                 Shuffle
@@ -366,7 +366,7 @@ export const LibraryView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void startSongRadio(orderedArtistSongs[0])}
-                  className="min-h-[44px] px-4 rounded-xl bg-black/[0.06] dark:bg-white/[0.09] text-zinc-900 dark:text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
+                  className="min-h-[44px] px-4 rounded-xl glass-pill text-zinc-900 dark:text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <Radio className="w-4 h-4 text-[var(--accent)]" />
                   Radio
@@ -385,7 +385,7 @@ export const LibraryView: React.FC = () => {
               <section
                 key={album.name}
                 aria-label={`Album ${album.name}`}
-                className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden"
+                className="rounded-3xl glass-surface overflow-hidden"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 border-b border-[var(--surface-hairline)]">
                   <button
@@ -422,7 +422,7 @@ export const LibraryView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void playList(album.songs, 0, false)}
-                      className="min-h-[44px] px-4 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-semibold text-zinc-900 dark:text-white inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[44px] px-4 rounded-xl glass-pill text-xs font-semibold text-zinc-900 dark:text-white inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       Play
@@ -431,7 +431,7 @@ export const LibraryView: React.FC = () => {
                       type="button"
                       onClick={() => void playList(album.songs, 0, true)}
                       aria-label={`Shuffle ${album.name}`}
-                      className="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-semibold text-zinc-900 dark:text-white inline-flex items-center justify-center"
+                      className="min-h-[44px] min-w-[44px] px-3 rounded-xl glass-pill text-xs font-semibold text-zinc-900 dark:text-white inline-flex items-center justify-center"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
                     </button>
@@ -493,10 +493,10 @@ export const LibraryView: React.FC = () => {
                 setSelectedAlbumName(null);
                 setSelectedArtistName(null);
               }}
-              className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 active
-                  ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm'
-                  : 'bg-[var(--surface-card)] border border-[var(--surface-hairline)] text-zinc-600 dark:text-zinc-300 hover:border-black/[0.14] dark:hover:border-white/[0.16]'
+                  ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-md scale-[1.02]'
+                  : 'glass-pill text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
               {tab.label}
@@ -514,7 +514,7 @@ export const LibraryView: React.FC = () => {
                 type="button"
                 disabled={filteredAndSortedSongs.length === 0}
                 onClick={() => void playList(filteredAndSortedSongs, 0, false)}
-                className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-[var(--accent)]/30"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 Play All
@@ -523,7 +523,7 @@ export const LibraryView: React.FC = () => {
                 type="button"
                 disabled={filteredAndSortedSongs.length === 0}
                 onClick={() => void playList(filteredAndSortedSongs, 0, true)}
-                className="min-h-[44px] px-4 rounded-xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] disabled:opacity-40 text-zinc-900 dark:text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 rounded-xl glass-pill disabled:opacity-40 text-zinc-900 dark:text-white text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Shuffle className="w-3.5 h-3.5" />
                 Shuffle
@@ -580,7 +580,7 @@ export const LibraryView: React.FC = () => {
               }
             />
           ) : (
-            <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden">
+            <div className="rounded-3xl glass-surface overflow-hidden">
               <SongList songs={filteredAndSortedSongs} />
             </div>
           )}
@@ -603,7 +603,7 @@ export const LibraryView: React.FC = () => {
                   key={album.name}
                   type="button"
                   onClick={() => setSelectedAlbumName(album.name)}
-                  className="group text-left rounded-3xl p-2.5 bg-[var(--surface-card)] border border-[var(--surface-hairline)] hover:border-black/[0.15] dark:hover:border-white/[0.16] transition-all"
+                  className="group text-left rounded-3xl p-2.5 glass-surface-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <AlbumArtwork
                     artworkId={album.artworkId}
@@ -642,7 +642,7 @@ export const LibraryView: React.FC = () => {
                   key={artist.name}
                   type="button"
                   onClick={() => setSelectedArtistName(artist.name)}
-                  className="group flex items-center gap-3.5 p-3.5 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] hover:border-black/[0.15] dark:hover:border-white/[0.16] text-left transition-all min-h-[72px]"
+                  className="group flex items-center gap-3.5 p-3.5 rounded-3xl glass-surface-interactive text-left min-h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <AlbumArtwork
                     artworkId={artist.artworkId}

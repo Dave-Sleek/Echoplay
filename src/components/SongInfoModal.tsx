@@ -42,14 +42,14 @@ export const SongInfoModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md"
       onClick={() => setInfoTargetSong(null)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="song-info-title"
     >
       <div
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl max-h-[85dvh] overflow-y-auto"
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl max-h-[85dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 sm:hidden" />
@@ -62,7 +62,7 @@ export const SongInfoModal: React.FC = () => {
             type="button"
             onClick={() => setInfoTargetSong(null)}
             aria-label="Close"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white glass-pill"
           >
             <X className="w-5 h-5" />
           </button>

@@ -52,7 +52,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
             triggerHaptic('tap');
             setShowIOSGuide(true);
           }}
-          className={`min-h-[44px] rounded-xl border border-black/12 dark:border-white/15 bg-black/[0.03] dark:bg-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] text-zinc-900 dark:text-white font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+          className={`min-h-[44px] rounded-xl glass-pill hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-zinc-900 dark:text-white font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
             compact ? 'px-3 text-xs' : 'px-4 py-2.5 text-sm w-full sm:w-auto'
           }`}
         >
@@ -67,7 +67,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
           <AnimatePresence>
             {showIOSGuide && (
               <div
-                className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
+                className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md p-0 sm:p-4"
                 onClick={() => {
                   triggerHaptic('tap');
                   setShowIOSGuide(false);
@@ -81,7 +81,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 24, scale: 0.95 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.8 }}
-                  className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto"
+                  className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 sm:hidden" />
@@ -97,7 +97,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                         setShowIOSGuide(false);
                       }}
                       aria-label="Close"
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white glass-pill"
                     >
                       <X className="w-5 h-5" />
                     </button>

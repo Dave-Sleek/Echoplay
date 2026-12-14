@@ -43,7 +43,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md p-0 sm:p-4"
           onClick={() => {
             triggerHaptic('tap');
             onCancel();
@@ -57,7 +57,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.8 }}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl"
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top pill for mobile sheet drag cue */}
@@ -65,11 +65,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
             <div className="flex items-start gap-3.5">
               {destructive ? (
-                <div className="w-11 h-11 rounded-2xl bg-red-500/12 text-red-500 flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-red-500/12 text-red-500 flex items-center justify-center shrink-0 border border-red-500/20">
                   <AlertTriangle className="w-5 h-5" />
                 </div>
               ) : (
-                <div className="w-11 h-11 rounded-2xl bg-[var(--accent)]/12 text-[var(--accent)] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[var(--accent)]/12 text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--accent)]/20">
                   <Info className="w-5 h-5" />
                 </div>
               )}
@@ -93,7 +93,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                   triggerHaptic('tap');
                   onCancel();
                 }}
-                className="flex-1 sm:flex-none min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 dark:text-zinc-300 bg-black/5 dark:bg-white/8 hover:bg-black/10 dark:hover:bg-white/12 transition-colors whitespace-nowrap"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 dark:text-zinc-300 glass-pill hover:bg-black/10 dark:hover:bg-white/12 transition-colors whitespace-nowrap"
               >
                 {cancelLabel}
               </button>

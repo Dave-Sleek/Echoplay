@@ -102,7 +102,7 @@ const QueueItemRow: React.FC<QueueItemRowProps> = ({
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         style={{ x, touchAction: 'pan-y' }}
-        className="relative flex items-center gap-2.5 px-2 py-1.5 rounded-2xl bg-[var(--surface-card)] hover:bg-zinc-50 dark:hover:bg-[#191C26] transition-colors"
+        className="relative flex items-center gap-2.5 px-2 py-1.5 rounded-2xl glass-surface-interactive transition-colors"
       >
         <button
           type="button"
@@ -191,7 +191,7 @@ export const QueuePanel: React.FC = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md"
           onClick={() => {
             triggerHaptic('tap');
             setQueueOpen(false);
@@ -206,7 +206,7 @@ export const QueuePanel: React.FC = () => {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-[var(--surface-card)] border-t sm:border border-[var(--surface-hairline)] p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl h-[82dvh] flex flex-col"
+            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl h-[82dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 sm:hidden" />
@@ -235,7 +235,7 @@ export const QueuePanel: React.FC = () => {
                     setQueueOpen(false);
                   }}
                   aria-label="Close queue"
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white glass-pill"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -248,7 +248,7 @@ export const QueuePanel: React.FC = () => {
                   <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-2 px-1">
                     Now Playing
                   </p>
-                  <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--accent-soft)]">
+                  <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 shadow-sm">
                     <AlbumArtwork
                       artworkId={currentSong.artworkId}
                       fallbackKey={`${currentSong.album}-${currentSong.artist}`}

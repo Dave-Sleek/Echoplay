@@ -19,7 +19,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   secondaryNote,
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center text-center px-6 py-12 rounded-3xl bg-white dark:bg-[#12141B] border border-black/[0.06] dark:border-white/[0.07] shadow-xs">
+    <div className="flex flex-col items-center justify-center text-center px-6 py-12 rounded-3xl glass-surface shadow-xs">
       <div className="w-16 h-16 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center mb-5">
         <Icon className="w-8 h-8" strokeWidth={1.75} />
       </div>

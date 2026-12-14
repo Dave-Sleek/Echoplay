@@ -35,11 +35,11 @@ export const ToastContainer: React.FC = () => {
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl bg-zinc-900/95 dark:bg-[#1E212B]/95 text-white px-4 py-3 shadow-xl border border-white/10 backdrop-blur-md"
+            className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl glass-surface text-zinc-900 dark:text-white px-4 py-3 shadow-2xl"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <Icon className={`w-4 h-4 shrink-0 ${iconColor}`} />
-              <span className="text-sm font-medium truncate">{toast.message}</span>
+              <span className="text-sm font-semibold truncate">{toast.message}</span>
             </div>
             <button
               type="button"

@@ -79,7 +79,7 @@ export const SettingsView: React.FC = () => {
       </header>
 
       {/* Appearance & Theme */}
-      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-5">
+      <section className="rounded-3xl glass-surface p-5 space-y-5">
         <h2 className="text-base font-bold text-zinc-900 dark:text-white">Appearance</h2>
 
         <div className="flex items-center justify-between gap-4">
@@ -89,7 +89,7 @@ export const SettingsView: React.FC = () => {
               Dark mode is optimized for OLED iPhone screens
             </p>
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.07]">
+          <div className="flex items-center gap-1 p-1 rounded-xl glass-pill">
             <button
               type="button"
               onClick={() => {
@@ -138,8 +138,8 @@ export const SettingsView: React.FC = () => {
                   }}
                   className={`min-h-[44px] px-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
                     active
-                      ? 'border-zinc-900 dark:border-white bg-black/[0.04] dark:bg-white/[0.08] text-zinc-900 dark:text-white'
-                      : 'border-black/[0.07] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400'
+                      ? 'border-zinc-900 dark:border-white bg-black/[0.04] dark:bg-white/[0.08] text-zinc-900 dark:text-white shadow-sm'
+                      : 'border-black/[0.07] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                   }`}
                 >
                   <span
@@ -157,7 +157,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Audio & Playback Preferences */}
-      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-5">
+      <section className="rounded-3xl glass-surface p-5 space-y-5">
         <h2 className="text-base font-bold text-zinc-900 dark:text-white">
           Playback Preferences
         </h2>
@@ -194,7 +194,7 @@ export const SettingsView: React.FC = () => {
               Repeat queue or single track
             </p>
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.07]">
+          <div className="flex items-center gap-1 p-1 rounded-xl glass-pill">
             {(['off', 'all', 'one'] as RepeatMode[]).map((mode) => (
               <button
                 key={mode}
@@ -222,7 +222,7 @@ export const SettingsView: React.FC = () => {
               Adjust current audio speed
             </p>
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.07]">
+          <div className="flex items-center gap-1 p-1 rounded-xl glass-pill">
             {[0.75, 1, 1.25, 1.5].map((rate) => (
               <button
                 key={rate}
@@ -329,7 +329,7 @@ export const SettingsView: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-3 flex-wrap rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 flex-wrap rounded-2xl glass-surface px-3.5 py-2.5">
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed flex-1 min-w-[200px]">
               PWA note: Android uses the Vibration API (blocked if Battery Saver or Touch Vibration is off). iPhone blocks web vibration APIs, using iOS 17.4+ System Haptics on direct taps only.
             </p>
@@ -348,7 +348,7 @@ export const SettingsView: React.FC = () => {
                   showToast(result.reason || 'Haptics unavailable on this browser', 'error');
                 }
               }}
-              className="min-h-[44px] px-3.5 rounded-xl bg-black/[0.06] dark:bg-white/[0.08] hover:bg-black/[0.1] dark:hover:bg-white/[0.14] text-xs font-semibold text-zinc-800 dark:text-zinc-100 transition-colors shrink-0"
+              className="min-h-[44px] px-3.5 rounded-xl glass-pill hover:bg-black/[0.08] dark:hover:bg-white/[0.14] text-xs font-semibold text-zinc-800 dark:text-zinc-100 transition-colors shrink-0"
             >
               Test Vibration
             </button>
@@ -357,7 +357,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* 5-Band Equalizer */}
-      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-4">
+      <section className="rounded-3xl glass-surface p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-zinc-900 dark:text-white">5-Band Equalizer</h2>
@@ -417,7 +417,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Crossfade & Sleep Timer */}
-      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-5">
+      <section className="rounded-3xl glass-surface p-5 space-y-5">
         <h2 className="text-base font-bold text-zinc-900 dark:text-white">Transitions & Sleep Timer</h2>
 
         <div className="flex items-center justify-between gap-4">
@@ -518,7 +518,7 @@ export const SettingsView: React.FC = () => {
                   className={`min-h-[38px] px-2 rounded-xl text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-[var(--accent)] text-white shadow-sm'
-                      : 'bg-black/[0.05] dark:bg-white/[0.07] text-zinc-700 dark:text-zinc-300 hover:bg-black/[0.08]'
+                      : 'glass-pill text-zinc-700 dark:text-zinc-300 hover:bg-black/[0.08]'
                   }`}
                 >
                   {item.label}
@@ -530,7 +530,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Install on iPhone & Background Playback */}
-      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-4">
+      <section className="rounded-3xl glass-surface p-5 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
             <Smartphone className="w-5 h-5 text-[var(--accent)]" />
@@ -546,7 +546,7 @@ export const SettingsView: React.FC = () => {
             EchoPlay is currently running as an installed standalone Home Screen app.
           </p>
         ) : (
-          <div className="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] space-y-2.5">
+          <div className="p-4 rounded-2xl glass-surface space-y-2.5">
             <p className="text-xs font-semibold text-zinc-900 dark:text-white">
               Install on iPhone (Safari):
             </p>
@@ -569,7 +569,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* Local Storage & Privacy */}
-      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-4">
+      <section className="rounded-3xl glass-surface p-5 space-y-4">
         <div className="flex items-center gap-2.5">
           <HardDrive className="w-5 h-5 text-[var(--accent)]" />
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
@@ -577,7 +577,7 @@ export const SettingsView: React.FC = () => {
           </h2>
         </div>
 
-        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs leading-relaxed">
+        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs leading-relaxed border border-emerald-500/20">
           <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
             All music files, cover artwork, playlists, and playback history are stored strictly on your device using IndexedDB. EchoPlay never uploads your files or connects to any cloud server.
@@ -615,7 +615,7 @@ export const SettingsView: React.FC = () => {
               triggerHaptic('tap');
               setConfirmAction('recent');
             }}
-            className="min-h-[44px] px-4 rounded-xl bg-black/[0.05] dark:bg-white/[0.07] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors"
+            className="min-h-[44px] px-4 rounded-xl glass-pill hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors"
           >
             Clear Recently Played
           </button>
@@ -625,7 +625,7 @@ export const SettingsView: React.FC = () => {
               triggerHaptic('tap');
               setConfirmAction('library');
             }}
-            className="min-h-[44px] px-4 rounded-xl bg-red-500/10 hover:bg-red-500/18 text-xs font-semibold text-red-600 dark:text-red-400 inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="min-h-[44px] px-4 rounded-xl bg-red-500/10 hover:bg-red-500/18 text-xs font-semibold text-red-600 dark:text-red-400 inline-flex items-center justify-center gap-1.5 transition-colors border border-red-500/20"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Delete All Music
@@ -636,7 +636,7 @@ export const SettingsView: React.FC = () => {
               triggerHaptic('tap');
               setConfirmAction('reset');
             }}
-            className="min-h-[44px] px-4 rounded-xl border border-red-500/25 hover:bg-red-500/10 text-xs font-semibold text-red-600 dark:text-red-400 transition-colors"
+            className="min-h-[44px] px-4 rounded-xl border border-red-500/30 hover:bg-red-500/10 text-xs font-semibold text-red-600 dark:text-red-400 transition-colors"
           >
             Reset All App Data
           </button>
@@ -644,7 +644,7 @@ export const SettingsView: React.FC = () => {
       </section>
 
       {/* About EchoPlay */}
-      <section className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-5 space-y-2">
+      <section className="rounded-3xl glass-surface p-5 space-y-2">
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-[var(--accent)]" />
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">About EchoPlay</h2>

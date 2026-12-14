@@ -39,13 +39,13 @@ export const SongActionSheet: React.FC = () => {
     <>
       {actionSheetTarget && liveSong && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md"
           onClick={() => setActionSheetTarget(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[var(--surface-card)] border-t sm:border border-[var(--surface-hairline)] p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl"
+            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-4 sm:hidden" />

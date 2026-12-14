@@ -118,14 +118,14 @@ export const ImportModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md"
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-modal-title"
     >
       <div
-        className="w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl max-h-[90dvh] overflow-y-auto"
+        className="w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl max-h-[90dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 sm:hidden" />
@@ -155,7 +155,7 @@ export const ImportModal: React.FC = () => {
             onClick={handleClose}
             disabled={isImporting || isScanningFolder}
             aria-label="Close import dialog"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-40"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-40 glass-pill"
           >
             <X className="w-5 h-5" />
           </button>
@@ -219,7 +219,7 @@ export const ImportModal: React.FC = () => {
             {/* Action 1: Android System Audio Scanner (or Device Audio Scanner) */}
             <div
               onClick={handleScanDeviceAudio}
-              className="p-4 rounded-2xl border border-black/10 dark:border-white/10 hover:border-[var(--accent)] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-[var(--accent-soft)]/20 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+              className="p-4 rounded-2xl glass-surface-interactive transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 mt-0.5">
@@ -240,7 +240,7 @@ export const ImportModal: React.FC = () => {
                       : 'Opens your device audio manager to choose tracks.'}
                   </p>
                   {isAndroid && (
-                    <div className="mt-2 text-[11px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5 font-medium">
+                    <div className="mt-2 text-[11px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5 font-medium border border-emerald-500/20">
                       <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500" />
                       <span>
                         <strong>Android Tip:</strong> In the picker, tap the top menu (<strong>⋮</strong>) and choose <strong>Select all</strong> to add all songs at once!
@@ -265,7 +265,7 @@ export const ImportModal: React.FC = () => {
             {/* Action 2: Scan Music Folder / SD Card */}
             <div
               onClick={handleScanFolder}
-              className="p-4 rounded-2xl border border-black/10 dark:border-white/10 hover:border-[var(--accent)] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-[var(--accent-soft)]/20 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+              className="p-4 rounded-2xl glass-surface-interactive transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-11 h-11 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
@@ -287,7 +287,7 @@ export const ImportModal: React.FC = () => {
                   e.stopPropagation();
                   handleScanFolder();
                 }}
-                className="min-h-[40px] px-4 rounded-xl bg-black/5 dark:bg-white/8 hover:bg-black/10 dark:hover:bg-white/12 text-zinc-900 dark:text-white text-xs font-semibold whitespace-nowrap self-end sm:self-center transition-colors"
+                className="min-h-[40px] px-4 rounded-xl glass-pill hover:bg-black/10 dark:hover:bg-white/12 text-zinc-900 dark:text-white text-xs font-semibold whitespace-nowrap self-end sm:self-center transition-colors"
               >
                 Choose Folder
               </button>
@@ -309,7 +309,7 @@ export const ImportModal: React.FC = () => {
               className={`rounded-2xl border-2 border-dashed p-4 text-center cursor-pointer transition-all ${
                 isDragging
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                  : 'border-zinc-300 dark:border-white/15 hover:border-[var(--accent)] hover:bg-black/[0.01] dark:hover:bg-white/[0.02]'
+                  : 'glass-surface border-zinc-300 dark:border-white/15 hover:border-[var(--accent)]'
               }`}
             >
               <div className="flex items-center justify-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
@@ -344,7 +344,7 @@ export const ImportModal: React.FC = () => {
         {/* Import Progress & Results */}
         {importProgress && (
           <div className="mt-5 space-y-4">
-            <div className="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
+            <div className="p-4 rounded-2xl glass-surface">
               <div className="flex items-center justify-between text-sm font-medium text-zinc-900 dark:text-white">
                 <span>
                   {isImporting ? 'Importing songs to offline library...' : 'Import complete'}
@@ -375,15 +375,15 @@ export const ImportModal: React.FC = () => {
             {isFinished && (
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     <p className="text-xl font-bold tabular-nums">{importProgress.imported}</p>
                     <p className="text-xs font-medium mt-0.5">Imported</p>
                   </div>
-                  <div className="p-3 rounded-2xl bg-zinc-500/10 text-zinc-600 dark:text-zinc-300">
+                  <div className="p-3 rounded-2xl glass-surface text-zinc-600 dark:text-zinc-300">
                     <p className="text-xl font-bold tabular-nums">{importProgress.duplicates}</p>
                     <p className="text-xs font-medium mt-0.5">Duplicates</p>
                   </div>
-                  <div className="p-3 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+                  <div className="p-3 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
                     <p className="text-xl font-bold tabular-nums">{importProgress.failed}</p>
                     <p className="text-xs font-medium mt-0.5">Skipped</p>
                   </div>
@@ -410,14 +410,14 @@ export const ImportModal: React.FC = () => {
                     onClick={() => {
                       clearImportProgress();
                     }}
-                    className="flex-1 min-h-[44px] px-4 rounded-xl bg-black/5 dark:bg-white/8 text-sm font-semibold text-zinc-900 dark:text-white hover:bg-black/10 dark:hover:bg-white/12 transition-colors"
+                    className="flex-1 min-h-[44px] px-4 rounded-xl glass-pill text-sm font-semibold text-zinc-900 dark:text-white hover:bg-black/10 dark:hover:bg-white/12 transition-colors"
                   >
                     Scan More
                   </button>
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="flex-1 min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     Done

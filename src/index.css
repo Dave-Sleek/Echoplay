@@ -6,17 +6,25 @@
     --accent: #FA3C52;
     --accent-hover: #E1263D;
     --accent-soft: rgba(250, 60, 82, 0.12);
-    --surface-canvas: #F5F5F7;
-    --surface-card: #FFFFFF;
-    --surface-hairline: rgba(18, 19, 24, 0.08);
+    --surface-canvas: #EEF0F5;
+    --surface-card: rgba(255, 255, 255, 0.72);
+    --surface-card-hover: rgba(255, 255, 255, 0.88);
+    --surface-hairline: rgba(255, 255, 255, 0.85);
+    --surface-border-subtle: rgba(18, 19, 24, 0.07);
+    --glass-highlight: rgba(255, 255, 255, 0.8);
+    --glass-shadow: 0 10px 36px -6px rgba(18, 19, 24, 0.07), 0 2px 10px -2px rgba(18, 19, 24, 0.04);
     --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
   }
 
   .dark {
     --surface-canvas: #090A0E;
-    --surface-card: #12141B;
-    --surface-hairline: rgba(255, 255, 255, 0.08);
+    --surface-card: rgba(18, 20, 29, 0.70);
+    --surface-card-hover: rgba(26, 29, 41, 0.84);
+    --surface-hairline: rgba(255, 255, 255, 0.14);
+    --surface-border-subtle: rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.15);
+    --glass-shadow: 0 16px 44px -8px rgba(0, 0, 0, 0.55), 0 4px 14px -3px rgba(0, 0, 0, 0.35);
   }
 
   [data-accent="coral"] {
@@ -66,14 +74,126 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Subtle ambient canvas gradient synced to accent */
-.echo-canvas-wash {
-  background-image: radial-gradient(
-    ellipse 85% 42% at 50% -8%,
-    var(--accent-soft) 0%,
-    transparent 70%
-  );
-  background-repeat: no-repeat;
+/* Authentic iPhone Glassmorphism utility classes */
+.glass-surface {
+  background: var(--surface-card);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--surface-hairline);
+  box-shadow: var(--glass-shadow), inset 0 1px 1px 0 var(--glass-highlight);
+}
+
+.glass-surface-interactive {
+  background: var(--surface-card);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--surface-hairline);
+  box-shadow: var(--glass-shadow), inset 0 1px 1px 0 var(--glass-highlight);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-surface-interactive:hover {
+  background: var(--surface-card-hover);
+  border-color: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+.dark .glass-surface-interactive:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.glass-dock {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 44px -8px rgba(18, 19, 24, 0.12), inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .glass-dock {
+  background: rgba(14, 16, 25, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 20px 54px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), inset 0 1px 0.5px rgba(255, 255, 255, 0.8);
+}
+
+.dark .glass-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 2px 10px -2px rgba(18, 19, 24, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dark .glass-input {
+  background: rgba(20, 22, 32, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Background Ambient Aurora Meshes for Glass Light Refraction */
+@keyframes echo-aurora-1 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(35px, -25px, 0) scale(1.08);
+  }
+}
+
+@keyframes echo-aurora-2 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-30px, 30px, 0) scale(0.96);
+  }
+}
+
+@keyframes echo-aurora-3 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+  50% {
+    transform: translate3d(25px, 20px, 0) scale(1.06);
+  }
+}
+
+.animate-aurora-1 {
+  animation: echo-aurora-1 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-2 {
+  animation: echo-aurora-2 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-3 {
+  animation: echo-aurora-3 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-1,
+  .animate-aurora-2,
+  .animate-aurora-3 {
+    animation: none;
+    transform: none;
+  }
 }
 
 /* Custom sleek horizontal scroll */

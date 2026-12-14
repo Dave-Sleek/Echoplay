@@ -108,7 +108,7 @@ const RecentAddedRow: React.FC<{
     <button
       type="button"
       {...handlers}
-      className="group flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] hover:border-black/[0.15] dark:hover:border-white/[0.16] text-left transition-all min-h-[68px] select-none shadow-[0_2px_8px_rgba(0,0,0,0.02)] dark:shadow-none"
+      className="group flex items-center gap-3 p-3 rounded-2xl glass-surface-interactive text-left transition-all min-h-[68px] select-none"
     >
       <AlbumArtwork
         artworkId={song.artworkId}
@@ -245,7 +245,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)]">
+            <div className="p-4 rounded-2xl glass-surface">
               <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                 iPhone Files & iCloud
               </p>
@@ -253,7 +253,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                 Select multiple audio tracks at once using the native iOS file browser.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)]">
+            <div className="p-4 rounded-2xl glass-surface">
               <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                 Lock Screen Controls
               </p>
@@ -261,7 +261,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                 Integrated Media Session artwork and controls for iPhone lock screen & AirPods.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--surface-hairline)]">
+            <div className="p-4 rounded-2xl glass-surface">
               <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                 Private Local Storage
               </p>
@@ -276,13 +276,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
           {/* Continue Listening / Quick Play Top Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {heroSong && (
-              <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] p-4 sm:p-5 shadow-[0_6px_24px_rgba(0,0,0,0.04)] dark:shadow-none">
+              <div className="lg:col-span-7 relative overflow-hidden rounded-3xl glass-surface p-4 sm:p-5">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-20 dark:opacity-30"
+                  className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-35"
                   style={{
                     background: `radial-gradient(circle at 12% 20%, ${heroPalette.bg2} 0%, transparent 65%)`,
                   }}
+                />
+                {/* Specular glass top rim */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/80 dark:via-white/20 to-transparent"
                 />
                 <div className="relative flex flex-col justify-between gap-4 h-full">
                   <div className="flex items-center gap-4">
@@ -305,7 +310,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                         alt={heroSong.title}
                         sizeClass="w-16 h-16 sm:w-20 sm:h-20"
                         radiusClass="rounded-2xl"
-                        className="shadow-lg"
+                        className="shadow-lg shadow-black/15"
                         showEqualizer={heroIsActiveSession}
                         isPlaying={isPlaying}
                       />
@@ -355,7 +360,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                           ? `Pause ${heroSong.title}`
                           : `Resume ${heroSong.title}`
                       }
-                      className="min-h-[48px] min-w-[48px] sm:px-5 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95 shrink-0"
+                      className="min-h-[48px] min-w-[48px] sm:px-5 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg shadow-[var(--accent)]/30 transition-transform active:scale-95 shrink-0"
                     >
                       {heroIsActiveSession && isPlaying ? (
                         <>
@@ -377,7 +382,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                     <div className="space-y-1.5">
                       <div className="h-1.5 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.1] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
+                          className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200 shadow-[0_0_8px_var(--accent)]"
                           style={{ width: `${heroProgressPct}%` }}
                         />
                       </div>
@@ -394,7 +399,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
             <div
               className={`${
                 heroSong ? 'lg:col-span-5' : 'lg:col-span-12'
-              } flex flex-col justify-between gap-4 p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] shadow-[0_6px_24px_rgba(0,0,0,0.03)] dark:shadow-none`}
+              } flex flex-col justify-between gap-4 p-4 sm:p-5 rounded-3xl glass-surface`}
             >
               <div>
                 <p className="text-sm font-bold text-zinc-900 dark:text-white">
@@ -413,7 +418,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                     triggerHaptic('playPause');
                     void playList(songs, 0, false);
                   }}
-                  className="flex-1 min-h-[46px] px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap"
+                  className="flex-1 min-h-[46px] px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap shadow-sm"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   Play All
@@ -424,7 +429,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
                     triggerHaptic('playPause');
                     void playList(songs, 0, true);
                   }}
-                  className="flex-1 min-h-[46px] px-4 rounded-2xl bg-black/[0.06] dark:bg-white/[0.09] text-zinc-900 dark:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/14 transition-colors whitespace-nowrap"
+                  className="flex-1 min-h-[46px] px-4 rounded-2xl glass-pill text-zinc-900 dark:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-white/70 dark:hover:bg-white/12 transition-all whitespace-nowrap"
                 >
                   <Shuffle className="w-4 h-4" />
                   Shuffle
@@ -492,11 +497,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
             </div>
 
             {favorites.length === 0 ? (
-              <div className="p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] text-sm text-zinc-500 dark:text-zinc-400">
+              <div className="p-5 rounded-3xl glass-surface text-sm text-zinc-500 dark:text-zinc-400">
                 Tap the heart icon on any song to save your favorites here.
               </div>
             ) : (
-              <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden">
+              <div className="rounded-3xl glass-surface overflow-hidden">
                 <SongList songs={favorites.slice(0, 5)} contextQueue={favorites} />
               </div>
             )}
@@ -555,14 +560,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
             </div>
 
             {playlists.length === 0 ? (
-              <div className="p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] flex items-center justify-between gap-3">
+              <div className="p-5 rounded-3xl glass-surface flex items-center justify-between gap-3">
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
                   Organize your tracks into offline playlists.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('playlists')}
-                  className="min-h-[44px] px-4 rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-semibold text-zinc-900 dark:text-white whitespace-nowrap shrink-0"
+                  className="min-h-[44px] px-4 rounded-xl glass-pill text-xs font-semibold text-zinc-900 dark:text-white whitespace-nowrap shrink-0"
                 >
                   Create Playlist
                 </button>
@@ -595,7 +600,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
               </span>
             </div>
 
-            <div className="rounded-3xl bg-[var(--surface-card)] border border-[var(--surface-hairline)] overflow-hidden">
+            <div className="rounded-3xl glass-surface overflow-hidden">
               <SongList songs={songs} />
             </div>
           </section>

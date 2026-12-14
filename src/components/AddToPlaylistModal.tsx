@@ -32,14 +32,14 @@ export const AddToPlaylistModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md"
       onClick={() => setPlaylistTargetForSong(null)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-playlist-title"
     >
       <div
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171920] border-t sm:border border-black/10 dark:border-white/10 p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl max-h-[82dvh] flex flex-col"
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl glass-surface border-t sm:border p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl max-h-[82dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 sm:hidden" />
@@ -57,7 +57,7 @@ export const AddToPlaylistModal: React.FC = () => {
             type="button"
             onClick={() => setPlaylistTargetForSong(null)}
             aria-label="Close"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white glass-pill"
           >
             <X className="w-5 h-5" />
           </button>
@@ -69,12 +69,12 @@ export const AddToPlaylistModal: React.FC = () => {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="New playlist name..."
-            className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-black/5 dark:bg-white/7 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            className="flex-1 min-h-[44px] px-3.5 rounded-xl glass-input text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 focus:outline-none"
           />
           <button
             type="submit"
             disabled={!newName.trim() || creating}
-            className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-white text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-white text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-sm"
           >
             <Plus className="w-4 h-4" />
             Create
@@ -98,7 +98,7 @@ export const AddToPlaylistModal: React.FC = () => {
                     await addSongsToPlaylist(pl.id, [playlistTargetForSong.id]);
                     setPlaylistTargetForSong(null);
                   }}
-                  className="w-full min-h-[52px] px-3 py-2 rounded-2xl flex items-center justify-between gap-3 hover:bg-black/5 dark:hover:bg-white/6 disabled:opacity-60 transition-colors text-left"
+                  className="w-full min-h-[52px] px-3 py-2 rounded-2xl flex items-center justify-between gap-3 glass-surface-interactive disabled:opacity-60 transition-colors text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">

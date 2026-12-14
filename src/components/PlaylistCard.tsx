@@ -25,7 +25,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
     <button
       type="button"
       onClick={() => onSelect(playlist)}
-      className="group text-left rounded-3xl p-2.5 bg-[var(--surface-card)] border border-[var(--surface-hairline)] hover:border-black/[0.15] dark:hover:border-white/[0.16] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none"
+      className="group text-left rounded-3xl p-2.5 glass-surface-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
     >
       <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-zinc-200 dark:bg-zinc-800/80">
         {playlist.artworkDataUrl ? (

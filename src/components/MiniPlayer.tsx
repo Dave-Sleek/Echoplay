@@ -149,21 +149,27 @@ export const MiniPlayer: React.FC = () => {
             onDrag={handleDrag}
             onDragEnd={handleDragEnd}
             style={{ x, y, opacity, scale, touchAction: 'none' }}
-            className="pointer-events-auto relative overflow-hidden rounded-2xl bg-white/94 dark:bg-[#14161F]/94 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.11] shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.5)] will-change-transform"
+            className="pointer-events-auto relative overflow-hidden rounded-2xl glass-dock will-change-transform"
           >
-            {/* Subtle album palette tint */}
+            {/* Subtle album palette tint refracted inside glass */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-12 dark:opacity-22"
+              className="pointer-events-none absolute inset-0 opacity-15 dark:opacity-25"
               style={{
-                background: `radial-gradient(circle at 8% 50%, ${palette.bg2} 0%, transparent 55%)`,
+                background: `radial-gradient(circle at 10% 50%, ${palette.bg2} 0%, transparent 60%)`,
               }}
+            />
+
+            {/* Specular glass top rim highlight */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/80 dark:via-white/20 to-transparent"
             />
 
             {/* Progress bar at top edge */}
             <div className="relative h-[2.5px] w-full bg-black/5 dark:bg-white/10">
               <div
-                className="h-full bg-[var(--accent)] transition-[width] duration-150 ease-linear"
+                className="h-full bg-[var(--accent)] transition-[width] duration-150 ease-linear shadow-[0_0_8px_var(--accent)]"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -171,7 +177,7 @@ export const MiniPlayer: React.FC = () => {
             {/* Swipe-to-dismiss hint */}
             <motion.div
               style={{ opacity: dismissHintOpacity }}
-              className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/15 text-red-500 dark:text-red-400 text-[10px] font-semibold"
+              className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/15 text-red-500 dark:text-red-400 text-[10px] font-semibold backdrop-blur-sm"
             >
               <X className="w-2.5 h-2.5" />
               <span>Dismiss</span>
