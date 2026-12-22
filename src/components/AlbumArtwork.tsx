@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Disc3 } from 'lucide-react';
 import { getArtworkRecord } from '../db/indexedDb';
-import { getCachedArtworkUrl, getPaletteForKey, registerArtworkUrl } from '../utils/artwork';
+import {
+  getCachedArtworkUrl,
+  getPaletteForKey,
+  loadArtworkUrlDeduplicated,
+} from '../utils/artwork';
 
 interface AlbumArtworkProps {
   artworkId?: string;
@@ -13,9 +17,10 @@ interface AlbumArtworkProps {
   className?: string;
   showEqualizer?: boolean;
   isPlaying?: boolean;
+  eager?: boolean;
 }
 
-export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
+export const AlbumArtwork: React.FC<AlbumArtworkProps> = React.memo(({
   artworkId,
   customUrl,
   fallbackKey,
@@ -25,7 +30,9 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
   className = '',
   showEqualizer = false,
   isPlaying = false,
+  eager = false,
 }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(
     () => customUrl || getCachedArtworkUrl(artworkId)
   );
@@ -46,24 +53,45 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
       setResolvedUrl(cached);
       return;
     }
+
     let active = true;
-    getArtworkRecord(artworkId)
-      .then((rec) => {
-        if (!active) return;
-        if (rec?.blob) {
-          setResolvedUrl(registerArtworkUrl(artworkId, rec.blob));
+    const fetchArt = () => {
+      void loadArtworkUrlDeduplicated(artworkId, getArtworkRecord).then((url) => {
+        if (active && url) {
+          setResolvedUrl(url);
         }
-      })
-      .catch(() => {});
+      });
+    };
+
+    if (eager || typeof IntersectionObserver === 'undefined' || !containerRef.current) {
+      fetchArt();
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          fetchArt();
+        }
+      },
+      { rootMargin: '220px' }
+    );
+    observer.observe(containerRef.current);
+
     return () => {
       active = false;
+      observer.disconnect();
     };
-  }, [artworkId, customUrl]);
+  }, [artworkId, customUrl, eager]);
 
-  const palette = getPaletteForKey(fallbackKey);
+  const palette = useMemo(() => getPaletteForKey(fallbackKey), [fallbackKey]);
 
   return (
     <div
+      ref={containerRef}
       className={`relative shrink-0 overflow-hidden select-none ${sizeClass} ${radiusClass} ${className}`}
       style={{
         background: `linear-gradient(135deg, ${palette.bg1} 0%, ${palette.bg2} 100%)`,
@@ -76,7 +104,8 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
           className="w-full h-full object-cover"
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center relative">
@@ -120,4 +149,6 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
       )}
     </div>
   );
-};
+});
+
+AlbumArtwork.displayName = 'AlbumArtwork';

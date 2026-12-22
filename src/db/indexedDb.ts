@@ -376,14 +376,35 @@ export interface StorageStats {
   usageBytes?: number;
 }
 
+function sumStoreWithCursor<T>(
+  store: IDBObjectStore,
+  getBytes: (val: T) => number
+): Promise<{ count: number; bytes: number }> {
+  return new Promise((resolve, reject) => {
+    let count = 0;
+    let bytes = 0;
+    const req = store.openCursor();
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (cursor) {
+        count++;
+        bytes += getBytes(cursor.value as T);
+        cursor.continue();
+      } else {
+        resolve({ count, bytes });
+      }
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
 export async function getStorageStats(): Promise<StorageStats> {
   const tx = await openTransaction([STORES.SONGS, STORES.ARTWORKS, STORES.PLAYLISTS], 'readonly');
-  const songs = (await reqToPromise(tx.objectStore(STORES.SONGS).getAll())) as Song[];
-  const artworks = (await reqToPromise(tx.objectStore(STORES.ARTWORKS).getAll())) as ArtworkRecord[];
-  const playlists = (await reqToPromise(tx.objectStore(STORES.PLAYLISTS).getAll())) as Playlist[];
-
-  const audioBytes = songs.reduce((acc, s) => acc + (s.fileSize || 0), 0);
-  const artworkBytes = artworks.reduce((acc, a) => acc + (a.blob?.size || 0), 0);
+  const [songStats, artStats, playlistCount] = await Promise.all([
+    sumStoreWithCursor<Song>(tx.objectStore(STORES.SONGS), (s) => s.fileSize || 0),
+    sumStoreWithCursor<ArtworkRecord>(tx.objectStore(STORES.ARTWORKS), (a) => a.blob?.size || 0),
+    reqToPromise(tx.objectStore(STORES.PLAYLISTS).count()),
+  ]);
 
   let quotaBytes: number | undefined;
   let usageBytes: number | undefined;
@@ -398,10 +419,10 @@ export async function getStorageStats(): Promise<StorageStats> {
   }
 
   return {
-    audioBytes,
-    artworkBytes,
-    songCount: songs.length,
-    playlistCount: playlists.length,
+    audioBytes: songStats.bytes,
+    artworkBytes: artStats.bytes,
+    songCount: songStats.count,
+    playlistCount,
     quotaBytes,
     usageBytes,
   };

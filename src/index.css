@@ -74,22 +74,24 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Authentic iPhone Glassmorphism utility classes */
+/* Authentic iPhone Glassmorphism utility classes (compositor-friendly for desktop PWAs) */
 .glass-surface {
   background: var(--surface-card);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid var(--surface-hairline);
   box-shadow: var(--glass-shadow), inset 0 1px 1px 0 var(--glass-highlight);
 }
 
 .glass-surface-interactive {
   background: var(--surface-card);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--surface-hairline);
   box-shadow: var(--glass-shadow), inset 0 1px 1px 0 var(--glass-highlight);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-surface-interactive:hover {
@@ -102,98 +104,87 @@
   border-color: rgba(255, 255, 255, 0.22);
 }
 
+/* Lightweight frosted card without per-tile backdrop-filter (keeps 60fps in huge album/artist grids) */
+.glass-card-lite {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-hairline);
+  box-shadow: 0 6px 20px -6px rgba(18, 19, 24, 0.06), inset 0 1px 0 0 var(--glass-highlight);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.dark .glass-card-lite {
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 var(--glass-highlight);
+}
+
+.glass-card-lite:hover {
+  background: var(--surface-card-hover);
+  border-color: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+.dark .glass-card-lite:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
 .glass-dock {
-  background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
   border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 14px 44px -8px rgba(18, 19, 24, 0.12), inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 40px -8px rgba(18, 19, 24, 0.12), inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.85);
 }
 
 .dark .glass-dock {
-  background: rgba(14, 16, 25, 0.76);
+  background: rgba(14, 16, 25, 0.80);
   border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 20px 54px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.62), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), inset 0 1px 0.5px rgba(255, 255, 255, 0.8);
 }
 
 .dark .glass-pill {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .glass-input {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 2px 10px -2px rgba(18, 19, 24, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .glass-input {
-  background: rgba(20, 22, 32, 0.65);
+  background: rgba(20, 22, 32, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Background Ambient Aurora Meshes for Glass Light Refraction */
-@keyframes echo-aurora-1 {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(35px, -25px, 0) scale(1.08);
-  }
+/* Pre-composited static radial gradient ambient lighting (zero runtime blur cost) */
+.echo-ambient-bg {
+  background:
+    radial-gradient(ellipse 46% 42% at 6% 4%, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 42% 40% at 96% 46%, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 42% at 38% 100%, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
 }
 
-@keyframes echo-aurora-2 {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1.04);
-  }
-  50% {
-    transform: translate3d(-30px, 30px, 0) scale(0.96);
-  }
+.dark .echo-ambient-bg {
+  background:
+    radial-gradient(ellipse 46% 42% at 6% 4%, color-mix(in srgb, var(--accent) 17%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 42% 40% at 96% 46%, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 42% at 38% 100%, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
 }
 
-@keyframes echo-aurora-3 {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(0.98);
-  }
-  50% {
-    transform: translate3d(25px, 20px, 0) scale(1.06);
-  }
-}
-
-.animate-aurora-1 {
-  animation: echo-aurora-1 18s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-aurora-2 {
-  animation: echo-aurora-2 22s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-aurora-3 {
-  animation: echo-aurora-3 20s ease-in-out infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-aurora-1,
-  .animate-aurora-2,
-  .animate-aurora-3 {
-    animation: none;
-    transform: none;
-  }
+/* Skip painting off-screen rows cleanly inside large lists */
+.song-row-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
 }
 
 /* Custom sleek horizontal scroll */

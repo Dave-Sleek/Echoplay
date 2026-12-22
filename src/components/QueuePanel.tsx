@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ListMusic, Trash2, X } from 'lucide-react';
 import {
   AnimatePresence,
@@ -102,7 +102,7 @@ const QueueItemRow: React.FC<QueueItemRowProps> = ({
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         style={{ x, touchAction: 'pan-y' }}
-        className="relative flex items-center gap-2.5 px-2 py-1.5 rounded-2xl glass-surface-interactive transition-colors"
+        className="relative flex items-center gap-2.5 px-2 py-1.5 rounded-2xl glass-card-lite transition-colors"
       >
         <button
           type="button"
@@ -182,6 +182,37 @@ export const QueuePanel: React.FC = () => {
   const currentSong = currentIndex >= 0 ? queue[currentIndex] : undefined;
   const upcoming = queue.slice(currentIndex + 1);
 
+  const [visibleCount, setVisibleCount] = useState(60);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isQueueOpen) {
+      setVisibleCount(60);
+    }
+  }, [isQueueOpen]);
+
+  useEffect(() => {
+    if (!isQueueOpen || visibleCount >= upcoming.length) return;
+    const node = sentinelRef.current;
+    const root = scrollContainerRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleCount(upcoming.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleCount((c) => Math.min(upcoming.length, c + 60));
+        }
+      },
+      { root, rootMargin: '300px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isQueueOpen, visibleCount, upcoming.length]);
+
   return (
     <AnimatePresence>
       {isQueueOpen && (
@@ -242,7 +273,7 @@ export const QueuePanel: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto mt-4 space-y-5">
+            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto mt-4 space-y-5">
               {currentSong && (
                 <div>
                   <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-2 px-1">
@@ -290,7 +321,7 @@ export const QueuePanel: React.FC = () => {
                     <AnimatePresence initial={false}>
                       {(() => {
                         const seenCounts = new Map<string, number>();
-                        return upcoming.map((song, relIdx) => {
+                        return upcoming.slice(0, visibleCount).map((song, relIdx) => {
                           const absIdx = currentIndex + 1 + relIdx;
                           const occ = seenCounts.get(song.id) ?? 0;
                           seenCounts.set(song.id, occ + 1);
@@ -310,6 +341,17 @@ export const QueuePanel: React.FC = () => {
                         });
                       })()}
                     </AnimatePresence>
+                    {visibleCount < upcoming.length && (
+                      <div ref={sentinelRef} className="py-3 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setVisibleCount((c) => Math.min(upcoming.length, c + 60))}
+                          className="min-h-[36px] px-3.5 rounded-xl glass-pill text-xs font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums"
+                        >
+                          Show more ({upcoming.length - visibleCount} remaining)
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

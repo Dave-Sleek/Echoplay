@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowDown,
@@ -33,6 +33,7 @@ interface PlaylistDetailProps {
 export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack }) => {
   const {
     songs,
+    songMap,
     playList,
     renamePlaylist,
     deletePlaylist,
@@ -55,11 +56,19 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
 
-  const songMap = useMemo(() => {
-    const map = new Map<string, Song>();
-    for (const s of songs) map.set(s.id, s);
-    return map;
-  }, [songs]);
+  const [visibleTrackCount, setVisibleTrackCount] = useState(60);
+  const [visibleAddCount, setVisibleAddCount] = useState(60);
+  const trackSentinelRef = useRef<HTMLDivElement>(null);
+  const addListScrollRef = useRef<HTMLDivElement>(null);
+  const addSentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVisibleTrackCount(60);
+  }, [playlist.id]);
+
+  useEffect(() => {
+    setVisibleAddCount(60);
+  }, [songQuery, showAddSongs]);
 
   const playlistSongs = useMemo(
     () =>
@@ -74,10 +83,12 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
     [playlistSongs]
   );
 
+  const existingSongIds = useMemo(() => new Set(playlist.songIds), [playlist.songIds]);
+
   const availableSongs = useMemo(() => {
     const q = songQuery.trim().toLowerCase();
     return songs.filter((s) => {
-      if (playlist.songIds.includes(s.id)) return false;
+      if (existingSongIds.has(s.id)) return false;
       if (!q) return true;
       return (
         s.title.toLowerCase().includes(q) ||
@@ -85,7 +96,48 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
         s.album.toLowerCase().includes(q)
       );
     });
-  }, [songs, playlist.songIds, songQuery]);
+  }, [songs, existingSongIds, songQuery]);
+
+  useEffect(() => {
+    if (visibleTrackCount >= playlistSongs.length) return;
+    const node = trackSentinelRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleTrackCount(playlistSongs.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleTrackCount((c) => Math.min(playlistSongs.length, c + 60));
+        }
+      },
+      { rootMargin: '400px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visibleTrackCount, playlistSongs.length]);
+
+  useEffect(() => {
+    if (!showAddSongs || visibleAddCount >= availableSongs.length) return;
+    const node = addSentinelRef.current;
+    const root = addListScrollRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleAddCount(availableSongs.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleAddCount((c) => Math.min(availableSongs.length, c + 60));
+        }
+      },
+      { root, rootMargin: '300px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [showAddSongs, visibleAddCount, availableSongs.length]);
 
   const handleArtChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -257,41 +309,54 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
           }}
         />
       ) : (
-        <div className="rounded-3xl glass-surface overflow-hidden divide-y divide-[var(--surface-hairline)]">
-          {playlistSongs.map((song, idx) => (
-            <SongRow
-              key={`${song.id}-${idx}`}
-              song={song}
-              contextQueue={playlistSongs}
-              indexLabel={idx + 1}
-              onRemoveFromContext={() => void removeSongFromPlaylist(playlist.id, idx)}
-              removeContextLabel="Remove from this playlist"
-              trailingExtra={
-                isReordering ? (
-                  <div className="flex items-center">
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => void reorderPlaylistSongs(playlist.id, idx, idx - 1)}
-                      aria-label={`Move ${song.title} up`}
-                      className="min-w-[40px] min-h-[44px] flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white disabled:opacity-25"
-                    >
-                      <ArrowUp className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === playlistSongs.length - 1}
-                      onClick={() => void reorderPlaylistSongs(playlist.id, idx, idx + 1)}
-                      aria-label={`Move ${song.title} down`}
-                      className="min-w-[40px] min-h-[44px] flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white disabled:opacity-25"
-                    >
-                      <ArrowDown className="w-4 h-4" />
-                    </button>
-                  </div>
-                ) : undefined
-              }
-            />
-          ))}
+        <div className="space-y-3">
+          <div className="rounded-3xl glass-card-lite overflow-hidden divide-y divide-[var(--surface-hairline)]">
+            {playlistSongs.slice(0, visibleTrackCount).map((song, idx) => (
+              <SongRow
+                key={`${song.id}-${idx}`}
+                song={song}
+                contextQueue={playlistSongs}
+                indexLabel={idx + 1}
+                onRemoveFromContext={() => void removeSongFromPlaylist(playlist.id, idx)}
+                removeContextLabel="Remove from this playlist"
+                trailingExtra={
+                  isReordering ? (
+                    <div className="flex items-center">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => void reorderPlaylistSongs(playlist.id, idx, idx - 1)}
+                        aria-label={`Move ${song.title} up`}
+                        className="min-w-[40px] min-h-[44px] flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowUp className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === playlistSongs.length - 1}
+                        onClick={() => void reorderPlaylistSongs(playlist.id, idx, idx + 1)}
+                        aria-label={`Move ${song.title} down`}
+                        className="min-w-[40px] min-h-[44px] flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowDown className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : undefined
+                }
+              />
+            ))}
+          </div>
+          {visibleTrackCount < playlistSongs.length && (
+            <div ref={trackSentinelRef} className="py-2 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleTrackCount((c) => Math.min(playlistSongs.length, c + 60))}
+                className="min-h-[40px] px-4 rounded-xl glass-pill text-xs font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums"
+              >
+                Show more tracks ({playlistSongs.length - visibleTrackCount} remaining)
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -325,7 +390,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
 
             <SearchBar value={songQuery} onChange={setSongQuery} />
 
-            <div className="mt-3 flex-1 overflow-y-auto space-y-1">
+            <div ref={addListScrollRef} className="mt-3 flex-1 overflow-y-auto space-y-1">
               {availableSongs.length === 0 ? (
                 <p className="text-sm text-zinc-500 dark:text-zinc-400 text-center py-10">
                   {songs.length === 0
@@ -333,55 +398,70 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({ playlist, onBack
                     : 'No matching songs left to add.'}
                 </p>
               ) : (
-                availableSongs.map((s) => {
-                  const checked = selectedToAdd.has(s.id);
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedToAdd((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(s.id)) next.delete(s.id);
-                          else next.add(s.id);
-                          return next;
-                        });
-                      }}
-                      className={`w-full min-h-[54px] px-2.5 py-2 rounded-2xl flex items-center justify-between gap-3 text-left transition-colors ${
-                        checked
-                          ? 'bg-[var(--accent-soft)]'
-                          : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <AlbumArtwork
-                          artworkId={s.artworkId}
-                          fallbackKey={`${s.album}-${s.artist}`}
-                          alt={s.title}
-                          sizeClass="w-10 h-10"
-                          radiusClass="rounded-lg"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-zinc-900 dark:text-white truncate">
-                            {s.title}
-                          </p>
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                            {s.artist}
-                          </p>
-                        </div>
-                      </div>
-                      <div
-                        className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
+                <>
+                  {availableSongs.slice(0, visibleAddCount).map((s) => {
+                    const checked = selectedToAdd.has(s.id);
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedToAdd((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(s.id)) next.delete(s.id);
+                            else next.add(s.id);
+                            return next;
+                          });
+                        }}
+                        className={`song-row-cv w-full min-h-[54px] px-2.5 py-2 rounded-2xl flex items-center justify-between gap-3 text-left transition-colors ${
                           checked
-                            ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
-                            : 'border-zinc-300 dark:border-zinc-600'
+                            ? 'bg-[var(--accent-soft)]'
+                            : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
                         }`}
                       >
-                        {checked && <Check className="w-3.5 h-3.5" />}
-                      </div>
-                    </button>
-                  );
-                })
+                        <div className="flex items-center gap-3 min-w-0">
+                          <AlbumArtwork
+                            artworkId={s.artworkId}
+                            fallbackKey={`${s.album}-${s.artist}`}
+                            alt={s.title}
+                            sizeClass="w-10 h-10"
+                            radiusClass="rounded-lg"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-zinc-900 dark:text-white truncate">
+                              {s.title}
+                            </p>
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                              {s.artist}
+                            </p>
+                          </div>
+                        </div>
+                        <div
+                          className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
+                            checked
+                              ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
+                              : 'border-zinc-300 dark:border-zinc-600'
+                          }`}
+                        >
+                          {checked && <Check className="w-3.5 h-3.5" />}
+                        </div>
+                      </button>
+                    );
+                  })}
+                  {visibleAddCount < availableSongs.length && (
+                    <div ref={addSentinelRef} className="py-3 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVisibleAddCount((c) => Math.min(availableSongs.length, c + 60))
+                        }
+                        className="min-h-[36px] px-3.5 rounded-xl glass-pill text-xs font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums"
+                      >
+                        Show more ({availableSongs.length - visibleAddCount} left)
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 

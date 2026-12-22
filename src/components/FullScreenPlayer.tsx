@@ -27,7 +27,7 @@ import {
   type PanInfo,
   type Variants,
 } from 'motion/react';
-import { useEchoPlay } from '../context/EchoPlayContext';
+import { useEchoPlay, usePlaybackTime } from '../context/EchoPlayContext';
 import { useLongPress } from '../hooks/useLongPress';
 import { getPaletteForKey } from '../utils/artwork';
 import { formatDuration } from '../utils/formatters';
@@ -36,17 +36,25 @@ import { AlbumArtwork } from './AlbumArtwork';
 import { SpotifyLyricsPanel } from './SpotifyLyricsPanel';
 
 export const FullScreenPlayer: React.FC = () => {
+  const { isFullPlayerOpen, currentSong } = useEchoPlay();
+  return (
+    <AnimatePresence>
+      {isFullPlayerOpen && currentSong && (
+        <FullScreenPlayerContent key="fullscreen-player" />
+      )}
+    </AnimatePresence>
+  );
+};
+
+const FullScreenPlayerContent: React.FC = () => {
   const {
     currentSong,
     isPlaying,
-    currentTime,
-    duration,
     shuffle,
     repeatMode,
     settings,
     isVolumeReadOnly,
     sleepTimer,
-    isFullPlayerOpen,
     setFullPlayerOpen,
     setQueueOpen,
     togglePlayPause,
@@ -62,6 +70,7 @@ export const FullScreenPlayer: React.FC = () => {
     setInfoTargetSong,
     updateSongLyrics,
   } = useEchoPlay();
+  const { currentTime, duration } = usePlaybackTime();
 
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [scrubValue, setScrubValue] = useState(0);
@@ -217,9 +226,9 @@ export const FullScreenPlayer: React.FC = () => {
   const sliderActiveColor = isDark ? 'rgba(255,255,255,0.95)' : '#121318';
   const sliderTrackColor = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(18,19,24,0.16)';
 
+  if (!currentSong) return null;
+
   return (
-    <AnimatePresence>
-      {isFullPlayerOpen && currentSong && (
         <motion.div
           key="fullscreen-player"
           initial={{ y: '100%', opacity: 0.92, scale: 0.985 }}
@@ -388,6 +397,7 @@ export const FullScreenPlayer: React.FC = () => {
                           alt={`${currentSong.title} cover art`}
                           sizeClass="w-full h-full"
                           radiusClass="rounded-3xl"
+                          eager
                           className={`pointer-events-none ring-1 ring-black/[0.08] dark:ring-white/12 transition-shadow duration-300 ${
                             isPlaying
                               ? 'shadow-[0_24px_55px_rgba(0,0,0,0.22)] dark:shadow-[0_28px_65px_rgba(0,0,0,0.65)]'
@@ -742,7 +752,5 @@ export const FullScreenPlayer: React.FC = () => {
             </div>
           )}
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 };

@@ -14,7 +14,6 @@ import {
   deleteAllLocalDataInDB,
   deletePlaylistById,
   deleteSongById,
-  getAllArtworks,
   getAllPlaylists,
   getAllSongs,
   getAudioFileBlob,
@@ -52,6 +51,7 @@ interface EchoPlayContextValue {
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
   songs: Song[];
+  songMap: Map<string, Song>;
   playlists: Playlist[];
   settings: UserSettings;
   updateSettings: (partial: Partial<UserSettings>) => Promise<void>;
@@ -61,8 +61,6 @@ interface EchoPlayContextValue {
   queue: Song[];
   currentIndex: number;
   isPlaying: boolean;
-  currentTime: number;
-  duration: number;
   shuffle: boolean;
   repeatMode: RepeatMode;
   isVolumeReadOnly: boolean;
@@ -141,7 +139,16 @@ interface EchoPlayContextValue {
   dismissToast: (id: string) => void;
 }
 
+interface PlaybackTimeContextValue {
+  currentTime: number;
+  duration: number;
+}
+
 const EchoPlayContext = createContext<EchoPlayContextValue | null>(null);
+const PlaybackTimeContext = createContext<PlaybackTimeContextValue>({
+  currentTime: 0,
+  duration: 0,
+});
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -474,20 +481,16 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     let active = true;
     (async () => {
       try {
-        const [loadedSongs, loadedPlaylists, loadedSettings, artworks, snapshot] =
+        // Do NOT eagerly load all artwork blobs on startup — AlbumArtwork lazy-loads visible covers on demand
+        const [loadedSongs, loadedPlaylists, loadedSettings, snapshot] =
           await Promise.all([
             getAllSongs(),
             getAllPlaylists(),
             getUserSettings(),
-            getAllArtworks(),
             getPlaybackSnapshot(),
           ]);
 
         if (!active) return;
-
-        for (const art of artworks) {
-          registerArtworkUrl(art.id, art.blob);
-        }
 
         setSongs(loadedSongs);
         setPlaylists(loadedPlaylists);
@@ -560,11 +563,11 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const autoResume = settings.autoResumeEnabled ?? true;
     if (!autoResume && isPlaying) return;
     const now = Date.now();
-    if (now - lastSnapshotTimeRef.current < 1000 && isPlaying) return;
+    if (now - lastSnapshotTimeRef.current < 3000 && isPlaying) return;
     lastSnapshotTimeRef.current = now;
     flushPlaybackSnapshot();
 
-    if (autoResume && currentSong && currentTime >= 3 && now - lastSongPosWriteRef.current >= 2000) {
+    if (autoResume && currentSong && currentTime >= 3 && now - lastSongPosWriteRef.current >= 4000) {
       lastSongPosWriteRef.current = now;
       persistSongPosition(currentSong.id, currentTime, duration, false);
     }
@@ -1320,10 +1323,18 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setImportProgress({ ...progress });
 
       const newlyImported: Song[] = [];
+      let lastProgressEmit = 0;
+      const emitProgress = (force = false) => {
+        const now = performance.now();
+        if (force || now - lastProgressEmit >= 120) {
+          lastProgressEmit = now;
+          setImportProgress({ ...progress });
+        }
+      };
 
       for (const file of files) {
         progress.currentFile = file.name;
-        setImportProgress({ ...progress });
+        emitProgress(false);
 
         try {
           const format = detectAudioFormat(file);
@@ -1331,7 +1342,7 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             progress.failed++;
             progress.errors.push(`${file.name}: Unsupported audio format`);
             progress.processed++;
-            setImportProgress({ ...progress });
+            emitProgress(false);
             continue;
           }
 
@@ -1339,7 +1350,7 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           if (existingFingerprints.has(fingerprint)) {
             progress.duplicates++;
             progress.processed++;
-            setImportProgress({ ...progress });
+            emitProgress(false);
             continue;
           }
 
@@ -1348,7 +1359,7 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             progress.failed++;
             progress.errors.push(`${file.name}: Browser cannot decode this audio file`);
             progress.processed++;
-            setImportProgress({ ...progress });
+            emitProgress(false);
             continue;
           }
 
@@ -1416,8 +1427,9 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
 
         progress.processed++;
-        setImportProgress({ ...progress });
+        emitProgress(progress.processed >= progress.total);
       }
+      emitProgress(true);
 
       if (newlyImported.length > 0) {
         setSongs((prev) => [...newlyImported.reverse(), ...prev]);
@@ -1591,79 +1603,151 @@ export const EchoPlayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     showToast('EchoPlay local data reset');
   }, [showToast]);
 
-  const value: EchoPlayContextValue = {
-    isHydrated,
-    activeTab,
-    setActiveTab,
-    songs,
-    playlists,
-    settings,
-    updateSettings,
-    currentSong,
-    queue,
-    currentIndex,
-    isPlaying,
-    currentTime,
-    duration,
-    shuffle,
-    repeatMode,
-    isVolumeReadOnly,
-    sleepTimer,
-    setSleepTimer,
-    playSong,
-    playList,
-    startSongRadio,
-    togglePlayPause,
-    nextTrack,
-    prevTrack,
-    seekTo,
-    toggleShuffle,
-    cycleRepeat,
-    setVolume,
-    setPlaybackRate,
-    addToQueue,
-    playNext,
-    removeFromQueue,
-    reorderQueue,
-    clearQueue,
-    dismissMiniPlayer,
-    toggleFavorite,
-    updateSongLyrics,
-    removeSong,
-    importFiles,
-    importProgress,
-    clearImportProgress,
-    createPlaylist,
-    renamePlaylist,
-    deletePlaylist,
-    addSongsToPlaylist,
-    removeSongFromPlaylist,
-    reorderPlaylistSongs,
-    clearRecentlyPlayed,
-    clearMusicLibrary,
-    resetAllData,
-    isFullPlayerOpen,
-    setFullPlayerOpen,
-    isQueueOpen,
-    setQueueOpen,
-    isImportModalOpen,
-    setImportModalOpen,
-    playlistTargetForSong,
-    setPlaylistTargetForSong,
-    infoTargetSong,
-    setInfoTargetSong,
-    actionSheetTarget,
-    setActionSheetTarget,
-    toasts,
-    showToast,
-    dismissToast,
-  };
+  const timeValue = useMemo<PlaybackTimeContextValue>(
+    () => ({ currentTime, duration }),
+    [currentTime, duration]
+  );
 
-  return <EchoPlayContext.Provider value={value}>{children}</EchoPlayContext.Provider>;
+  const value = useMemo<EchoPlayContextValue>(
+    () => ({
+      isHydrated,
+      activeTab,
+      setActiveTab,
+      songs,
+      songMap,
+      playlists,
+      settings,
+      updateSettings,
+      currentSong,
+      queue,
+      currentIndex,
+      isPlaying,
+      shuffle,
+      repeatMode,
+      isVolumeReadOnly,
+      sleepTimer,
+      setSleepTimer,
+      playSong,
+      playList,
+      startSongRadio,
+      togglePlayPause,
+      nextTrack,
+      prevTrack,
+      seekTo,
+      toggleShuffle,
+      cycleRepeat,
+      setVolume,
+      setPlaybackRate,
+      addToQueue,
+      playNext,
+      removeFromQueue,
+      reorderQueue,
+      clearQueue,
+      dismissMiniPlayer,
+      toggleFavorite,
+      updateSongLyrics,
+      removeSong,
+      importFiles,
+      importProgress,
+      clearImportProgress,
+      createPlaylist,
+      renamePlaylist,
+      deletePlaylist,
+      addSongsToPlaylist,
+      removeSongFromPlaylist,
+      reorderPlaylistSongs,
+      clearRecentlyPlayed,
+      clearMusicLibrary,
+      resetAllData,
+      isFullPlayerOpen,
+      setFullPlayerOpen,
+      isQueueOpen,
+      setQueueOpen,
+      isImportModalOpen,
+      setImportModalOpen,
+      playlistTargetForSong,
+      setPlaylistTargetForSong,
+      infoTargetSong,
+      setInfoTargetSong,
+      actionSheetTarget,
+      setActionSheetTarget,
+      toasts,
+      showToast,
+      dismissToast,
+    }),
+    [
+      isHydrated,
+      activeTab,
+      songs,
+      songMap,
+      playlists,
+      settings,
+      updateSettings,
+      currentSong,
+      queue,
+      currentIndex,
+      isPlaying,
+      shuffle,
+      repeatMode,
+      isVolumeReadOnly,
+      sleepTimer,
+      playSong,
+      playList,
+      startSongRadio,
+      togglePlayPause,
+      nextTrack,
+      prevTrack,
+      seekTo,
+      toggleShuffle,
+      cycleRepeat,
+      setVolume,
+      setPlaybackRate,
+      addToQueue,
+      playNext,
+      removeFromQueue,
+      reorderQueue,
+      clearQueue,
+      dismissMiniPlayer,
+      toggleFavorite,
+      updateSongLyrics,
+      removeSong,
+      importFiles,
+      importProgress,
+      clearImportProgress,
+      createPlaylist,
+      renamePlaylist,
+      deletePlaylist,
+      addSongsToPlaylist,
+      removeSongFromPlaylist,
+      reorderPlaylistSongs,
+      clearRecentlyPlayed,
+      clearMusicLibrary,
+      resetAllData,
+      isFullPlayerOpen,
+      isQueueOpen,
+      isImportModalOpen,
+      playlistTargetForSong,
+      infoTargetSong,
+      actionSheetTarget,
+      toasts,
+      showToast,
+      dismissToast,
+    ]
+  );
+
+  return (
+    <EchoPlayContext.Provider value={value}>
+      <PlaybackTimeContext.Provider value={timeValue}>{children}</PlaybackTimeContext.Provider>
+    </EchoPlayContext.Provider>
+  );
 };
 
 export function useEchoPlay() {
   const ctx = useContext(EchoPlayContext);
   if (!ctx) throw new Error('useEchoPlay must be used inside EchoPlayProvider');
   return ctx;
+}
+
+export function usePlaybackTime() {
+  return useContext(PlaybackTimeContext);
 }

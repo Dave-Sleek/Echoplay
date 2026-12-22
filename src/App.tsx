@@ -76,20 +76,8 @@ const EchoPlayShell: React.FC = () => {
 
   return (
     <div className="relative min-h-dvh bg-[var(--surface-canvas)] text-[#121318] dark:text-[#F4F5F7] transition-colors overflow-x-hidden">
-      {/* Ambient background refraction orbs (iPhone glassmorphic lighting) */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        <div
-          className="absolute -top-[12%] -left-[10%] w-[520px] h-[520px] rounded-full blur-[110px] animate-aurora-1 opacity-25 dark:opacity-20"
-          style={{ background: 'var(--accent)' }}
-        />
-        <div
-          className="absolute top-[35%] -right-[15%] w-[480px] h-[480px] rounded-full blur-[120px] animate-aurora-2 opacity-20 dark:opacity-16"
-          style={{ background: 'var(--accent)' }}
-        />
-        <div
-          className="absolute -bottom-[15%] left-[25%] w-[560px] h-[560px] rounded-full blur-[130px] animate-aurora-3 opacity-18 dark:opacity-14 bg-indigo-500/80"
-        />
-      </div>
+      {/* Ambient background refraction glow (zero runtime blur filter cost) */}
+      <div className="fixed inset-0 pointer-events-none z-0 echo-ambient-bg" aria-hidden="true" />
 
       <BottomNav />
 

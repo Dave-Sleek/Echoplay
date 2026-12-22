@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ImagePlus, ListMusic, Plus, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEchoPlay } from '../context/EchoPlayContext';
-import type { Playlist, Song } from '../types/music';
+import type { Playlist } from '../types/music';
 import { compressImageFileToDataUrl } from '../utils/artwork';
 import { EmptyState } from './EmptyState';
 import { PlaylistCard } from './PlaylistCard';
@@ -18,19 +18,13 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({
   selectedPlaylistId,
   onSelectPlaylistId,
 }) => {
-  const { songs, playlists, createPlaylist, showToast } = useEchoPlay();
+  const { songMap, playlists, createPlaylist, showToast } = useEchoPlay();
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [artworkDataUrl, setArtworkDataUrl] = useState<string | undefined>(undefined);
   const artInputRef = useRef<HTMLInputElement>(null);
-
-  const songMap = useMemo(() => {
-    const map = new Map<string, Song>();
-    for (const s of songs) map.set(s.id, s);
-    return map;
-  }, [songs]);
 
   const activePlaylist = useMemo<Playlist | undefined>(
     () =>

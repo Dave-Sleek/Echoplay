@@ -17,7 +17,7 @@ interface SongRowProps {
   removeContextLabel?: string;
 }
 
-export const SongRow: React.FC<SongRowProps> = ({
+export const SongRow: React.FC<SongRowProps> = React.memo(({
   song,
   contextQueue,
   showAlbum = true,
@@ -54,7 +54,7 @@ export const SongRow: React.FC<SongRowProps> = ({
 
   return (
     <div
-      className={`group relative flex items-center gap-2.5 px-2.5 sm:px-3.5 py-2 transition-colors select-none ${
+      className={`song-row-cv group relative flex items-center gap-2.5 px-2.5 sm:px-3.5 py-2 transition-colors select-none ${
         isCurrent
           ? 'bg-[var(--accent-soft)]'
           : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.035]'
@@ -137,4 +137,4 @@ export const SongRow: React.FC<SongRowProps> = ({
       </div>
     </div>
   );
-};
+});

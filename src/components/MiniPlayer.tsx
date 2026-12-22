@@ -7,7 +7,7 @@ import {
   useTransform,
   type PanInfo,
 } from 'motion/react';
-import { useEchoPlay } from '../context/EchoPlayContext';
+import { useEchoPlay, usePlaybackTime } from '../context/EchoPlayContext';
 import { useLongPress } from '../hooks/useLongPress';
 import { getPaletteForKey } from '../utils/artwork';
 import { formatDuration } from '../utils/formatters';
@@ -18,14 +18,13 @@ export const MiniPlayer: React.FC = () => {
   const {
     currentSong,
     isPlaying,
-    currentTime,
-    duration,
     togglePlayPause,
     nextTrack,
     setFullPlayerOpen,
     setQueueOpen,
     dismissMiniPlayer,
   } = useEchoPlay();
+  const { currentTime, duration } = usePlaybackTime();
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -198,6 +197,7 @@ export const MiniPlayer: React.FC = () => {
                   radiusClass="rounded-xl"
                   showEqualizer={isPlaying}
                   isPlaying={isPlaying}
+                  eager
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate leading-tight">

@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Shuffle,
 } from 'lucide-react';
-import { useEchoPlay } from '../context/EchoPlayContext';
+import { useEchoPlay, usePlaybackTime } from '../context/EchoPlayContext';
 import { useLongPress } from '../hooks/useLongPress';
 import type { Playlist, Song } from '../types/music';
 import { getPaletteForKey } from '../utils/artwork';
@@ -129,6 +129,171 @@ const RecentAddedRow: React.FC<{
   );
 };
 
+const HeroPlaybackCard: React.FC<{
+  heroSong: Song;
+  heroIsActiveSession: boolean;
+  isPlaying: boolean;
+  autoResumeOn: boolean;
+  recentlyPlayed: Song[];
+  allSongs: Song[];
+  onOpenFullPlayer: () => void;
+  onPlaySong: (song: Song, queue: Song[]) => void;
+  onTogglePlayPause: () => void;
+}> = React.memo(({
+  heroSong,
+  heroIsActiveSession,
+  isPlaying,
+  autoResumeOn,
+  recentlyPlayed,
+  allSongs,
+  onOpenFullPlayer,
+  onPlaySong,
+  onTogglePlayPause,
+}) => {
+  const { currentTime, duration } = usePlaybackTime();
+  const heroPosition = heroIsActiveSession
+    ? currentTime
+    : autoResumeOn
+      ? heroSong.lastPosition ?? 0
+      : 0;
+  const heroDuration = heroIsActiveSession
+    ? duration > 0
+      ? duration
+      : heroSong.duration || 0
+    : heroSong.duration || 0;
+  const heroProgressPct =
+    heroDuration > 0
+      ? Math.min(100, Math.max(0, (heroPosition / heroDuration) * 100))
+      : 0;
+  const heroPalette = useMemo(
+    () => getPaletteForKey(`${heroSong.album}-${heroSong.artist}`),
+    [heroSong.album, heroSong.artist]
+  );
+
+  return (
+    <div className="lg:col-span-7 relative overflow-hidden rounded-3xl glass-surface p-4 sm:p-5">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-35"
+        style={{
+          background: `radial-gradient(circle at 12% 20%, ${heroPalette.bg2} 0%, transparent 65%)`,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/80 dark:via-white/20 to-transparent"
+      />
+      <div className="relative flex flex-col justify-between gap-4 h-full">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('tap');
+              if (heroIsActiveSession) {
+                onOpenFullPlayer();
+              } else {
+                onPlaySong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : allSongs);
+              }
+            }}
+            className="shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            aria-label={`Open ${heroSong.title}`}
+          >
+            <AlbumArtwork
+              artworkId={heroSong.artworkId}
+              fallbackKey={`${heroSong.album}-${heroSong.artist}`}
+              alt={heroSong.title}
+              sizeClass="w-16 h-16 sm:w-20 sm:h-20"
+              radiusClass="rounded-2xl"
+              className="shadow-lg shadow-black/15"
+              showEqualizer={heroIsActiveSession}
+              isPlaying={isPlaying}
+              eager
+            />
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+              {isPlaying && heroIsActiveSession
+                ? 'Now Playing'
+                : heroPosition >= 3
+                  ? `Resume · ${formatDuration(heroPosition)}`
+                  : 'Ready to Play'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('tap');
+                if (heroIsActiveSession) {
+                  onOpenFullPlayer();
+                } else {
+                  onPlaySong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : allSongs);
+                }
+              }}
+              className="block w-full text-left mt-0.5 focus-visible:outline-none"
+            >
+              <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white truncate">
+                {heroSong.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 truncate">
+                {heroSong.artist}
+              </p>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('playPause');
+              if (heroIsActiveSession) {
+                onTogglePlayPause();
+              } else {
+                onPlaySong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : allSongs);
+              }
+            }}
+            aria-label={
+              heroIsActiveSession && isPlaying
+                ? `Pause ${heroSong.title}`
+                : `Resume ${heroSong.title}`
+            }
+            className="min-h-[48px] min-w-[48px] sm:px-5 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg shadow-[var(--accent)]/30 transition-transform active:scale-95 shrink-0"
+          >
+            {heroIsActiveSession && isPlaying ? (
+              <>
+                <Pause className="w-4 h-4 fill-current" />
+                <span className="hidden sm:inline">Pause</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-4 h-4 fill-current ml-0.5" />
+                <span className="hidden sm:inline">
+                  {heroPosition >= 3 ? 'Resume' : 'Play'}
+                </span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {heroDuration > 0 && (
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.1] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200 shadow-[0_0_8px_var(--accent)]"
+                style={{ width: `${heroProgressPct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+              <span>{formatDuration(heroPosition)}</span>
+              <span>{formatDuration(heroDuration)}</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
+const HOME_ALL_SONGS_LIMIT = 25;
+
 interface HomeViewProps {
   onOpenPlaylist: (playlist: Playlist) => void;
 }
@@ -136,11 +301,10 @@ interface HomeViewProps {
 export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
   const {
     songs,
+    songMap,
     playlists,
     currentSong,
     isPlaying,
-    currentTime,
-    duration,
     settings,
     setImportModalOpen,
     setActiveTab,
@@ -150,12 +314,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
     togglePlayPause,
     setActionSheetTarget,
   } = useEchoPlay();
-
-  const songMap = useMemo(() => {
-    const map = new Map<string, Song>();
-    for (const s of songs) map.set(s.id, s);
-    return map;
-  }, [songs]);
 
   const recentlyPlayed = useMemo(
     () =>
@@ -182,23 +340,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
   const heroSong = currentSong ?? recentlyPlayed[0] ?? null;
   const heroIsActiveSession = Boolean(currentSong && heroSong?.id === currentSong.id);
   const autoResumeOn = settings.autoResumeEnabled ?? true;
-  const heroPosition = heroIsActiveSession
-    ? currentTime
-    : autoResumeOn
-      ? heroSong?.lastPosition ?? 0
-      : 0;
-  const heroDuration = heroIsActiveSession
-    ? duration > 0
-      ? duration
-      : heroSong?.duration || 0
-    : heroSong?.duration || 0;
-  const heroProgressPct =
-    heroDuration > 0
-      ? Math.min(100, Math.max(0, (heroPosition / heroDuration) * 100))
-      : 0;
-  const heroPalette = getPaletteForKey(
-    heroSong ? `${heroSong.album}-${heroSong.artist}` : 'echoplay'
-  );
+  const previewSongs = useMemo(() => songs.slice(0, HOME_ALL_SONGS_LIMIT), [songs]);
 
   return (
     <div className="space-y-8">
@@ -276,124 +418,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
           {/* Continue Listening / Quick Play Top Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {heroSong && (
-              <div className="lg:col-span-7 relative overflow-hidden rounded-3xl glass-surface p-4 sm:p-5">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-35"
-                  style={{
-                    background: `radial-gradient(circle at 12% 20%, ${heroPalette.bg2} 0%, transparent 65%)`,
-                  }}
-                />
-                {/* Specular glass top rim */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/80 dark:via-white/20 to-transparent"
-                />
-                <div className="relative flex flex-col justify-between gap-4 h-full">
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic('tap');
-                        if (heroIsActiveSession) {
-                          setFullPlayerOpen(true);
-                        } else {
-                          void playSong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : songs);
-                        }
-                      }}
-                      className="shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                      aria-label={`Open ${heroSong.title}`}
-                    >
-                      <AlbumArtwork
-                        artworkId={heroSong.artworkId}
-                        fallbackKey={`${heroSong.album}-${heroSong.artist}`}
-                        alt={heroSong.title}
-                        sizeClass="w-16 h-16 sm:w-20 sm:h-20"
-                        radiusClass="rounded-2xl"
-                        className="shadow-lg shadow-black/15"
-                        showEqualizer={heroIsActiveSession}
-                        isPlaying={isPlaying}
-                      />
-                    </button>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
-                        {isPlaying && heroIsActiveSession
-                          ? 'Now Playing'
-                          : heroPosition >= 3
-                            ? `Resume · ${formatDuration(heroPosition)}`
-                            : 'Ready to Play'}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          triggerHaptic('tap');
-                          if (heroIsActiveSession) {
-                            setFullPlayerOpen(true);
-                          } else {
-                            void playSong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : songs);
-                          }
-                        }}
-                        className="block w-full text-left mt-0.5 focus-visible:outline-none"
-                      >
-                        <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white truncate">
-                          {heroSong.title}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 truncate">
-                          {heroSong.artist}
-                        </p>
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic('playPause');
-                        if (heroIsActiveSession) {
-                          void togglePlayPause();
-                        } else {
-                          void playSong(heroSong, recentlyPlayed.length > 0 ? recentlyPlayed : songs);
-                        }
-                      }}
-                      aria-label={
-                        heroIsActiveSession && isPlaying
-                          ? `Pause ${heroSong.title}`
-                          : `Resume ${heroSong.title}`
-                      }
-                      className="min-h-[48px] min-w-[48px] sm:px-5 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg shadow-[var(--accent)]/30 transition-transform active:scale-95 shrink-0"
-                    >
-                      {heroIsActiveSession && isPlaying ? (
-                        <>
-                          <Pause className="w-4 h-4 fill-current" />
-                          <span className="hidden sm:inline">Pause</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
-                          <span className="hidden sm:inline">
-                            {heroPosition >= 3 ? 'Resume' : 'Play'}
-                          </span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {heroDuration > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="h-1.5 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.1] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200 shadow-[0_0_8px_var(--accent)]"
-                          style={{ width: `${heroProgressPct}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
-                        <span>{formatDuration(heroPosition)}</span>
-                        <span>{formatDuration(heroDuration)}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <HeroPlaybackCard
+                heroSong={heroSong}
+                heroIsActiveSession={heroIsActiveSession}
+                isPlaying={isPlaying}
+                autoResumeOn={autoResumeOn}
+                recentlyPlayed={recentlyPlayed}
+                allSongs={songs}
+                onOpenFullPlayer={() => setFullPlayerOpen(true)}
+                onPlaySong={(song, q) => void playSong(song, q)}
+                onTogglePlayPause={() => void togglePlayPause()}
+              />
             )}
 
             <div
@@ -454,7 +489,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
               <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
                 {recentlyPlayed.map((song) => {
                   const isCurr = currentSong?.id === song.id;
-                  const savedPos = isCurr ? currentTime : autoResumeOn ? song.lastPosition : 0;
+                  const savedPos = autoResumeOn ? song.lastPosition : 0;
                   return (
                     <RecentPlayedCard
                       key={song.id}
@@ -586,7 +621,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
             )}
           </section>
 
-          {/* All Songs */}
+          {/* All Songs Preview */}
           <section aria-labelledby="home-allsongs-heading" className="space-y-3.5">
             <div className="flex items-center justify-between">
               <h2
@@ -595,14 +630,38 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenPlaylist }) => {
               >
                 All Songs
               </h2>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-                {songs.length} total
-              </span>
+              {songs.length > HOME_ALL_SONGS_LIMIT ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('library')}
+                  className="min-h-[40px] px-2.5 rounded-xl text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] inline-flex items-center gap-0.5 transition-colors tabular-nums"
+                >
+                  View all {songs.length}
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                  {songs.length} total
+                </span>
+              )}
             </div>
 
             <div className="rounded-3xl glass-surface overflow-hidden">
-              <SongList songs={songs} />
+              <SongList songs={previewSongs} contextQueue={songs} />
             </div>
+
+            {songs.length > HOME_ALL_SONGS_LIMIT && (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('library')}
+                  className="min-h-[44px] px-5 rounded-2xl glass-pill text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity tabular-nums"
+                >
+                  View all {songs.length} songs in Library
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </section>
         </>
       )}

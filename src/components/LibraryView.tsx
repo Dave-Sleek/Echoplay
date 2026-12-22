@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpDown,
@@ -51,6 +51,16 @@ export const LibraryView: React.FC = () => {
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
   const [selectedAlbumName, setSelectedAlbumName] = useState<string | null>(null);
   const [selectedArtistName, setSelectedArtistName] = useState<string | null>(null);
+
+  const [visibleAlbumCount, setVisibleAlbumCount] = useState(60);
+  const [visibleArtistCount, setVisibleArtistCount] = useState(60);
+  const albumSentinelRef = useRef<HTMLDivElement>(null);
+  const artistSentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVisibleAlbumCount(60);
+    setVisibleArtistCount(60);
+  }, [query, subTab]);
 
   const filteredAndSortedSongs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -151,6 +161,46 @@ export const LibraryView: React.FC = () => {
       }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }, [songs, query]);
+
+  useEffect(() => {
+    if (subTab !== 'albums' || selectedAlbumName || visibleAlbumCount >= albums.length) return;
+    const node = albumSentinelRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleAlbumCount(albums.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleAlbumCount((c) => Math.min(albums.length, c + 60));
+        }
+      },
+      { rootMargin: '400px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [subTab, selectedAlbumName, visibleAlbumCount, albums.length]);
+
+  useEffect(() => {
+    if (subTab !== 'artists' || selectedArtistName || visibleArtistCount >= artists.length) return;
+    const node = artistSentinelRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleArtistCount(artists.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleArtistCount((c) => Math.min(artists.length, c + 60));
+        }
+      },
+      { rootMargin: '400px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [subTab, selectedArtistName, visibleArtistCount, artists.length]);
 
   const activeAlbum = useMemo(
     () => (selectedAlbumName ? albums.find((a) => a.name === selectedAlbumName) : undefined),
@@ -580,7 +630,7 @@ export const LibraryView: React.FC = () => {
               }
             />
           ) : (
-            <div className="rounded-3xl glass-surface overflow-hidden">
+            <div className="rounded-3xl glass-card-lite overflow-hidden">
               <SongList songs={filteredAndSortedSongs} />
             </div>
           )}
@@ -597,31 +647,44 @@ export const LibraryView: React.FC = () => {
               description={`No albums match "${query}".`}
             />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-              {albums.map((album) => (
-                <button
-                  key={album.name}
-                  type="button"
-                  onClick={() => setSelectedAlbumName(album.name)}
-                  className="group text-left rounded-3xl p-2.5 glass-surface-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                >
-                  <AlbumArtwork
-                    artworkId={album.artworkId}
-                    fallbackKey={`${album.name}-${album.artist}`}
-                    alt={album.name}
-                    sizeClass="w-full aspect-square"
-                    radiusClass="rounded-2xl"
-                  />
-                  <p className="mt-2.5 px-1 text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:text-[var(--accent)] transition-colors">
-                    {album.name}
-                  </p>
-                  <p className="px-1 pb-0.5 text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">
-                    {album.artist} · {album.songs.length}{' '}
-                    {album.songs.length === 1 ? 'song' : 'songs'}
-                  </p>
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                {albums.slice(0, visibleAlbumCount).map((album) => (
+                  <button
+                    key={album.name}
+                    type="button"
+                    onClick={() => setSelectedAlbumName(album.name)}
+                    className="group text-left rounded-3xl p-2.5 glass-card-lite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <AlbumArtwork
+                      artworkId={album.artworkId}
+                      fallbackKey={`${album.name}-${album.artist}`}
+                      alt={album.name}
+                      sizeClass="w-full aspect-square"
+                      radiusClass="rounded-2xl"
+                    />
+                    <p className="mt-2.5 px-1 text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:text-[var(--accent)] transition-colors">
+                      {album.name}
+                    </p>
+                    <p className="px-1 pb-0.5 text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">
+                      {album.artist} · {album.songs.length}{' '}
+                      {album.songs.length === 1 ? 'song' : 'songs'}
+                    </p>
+                  </button>
+                ))}
+              </div>
+              {visibleAlbumCount < albums.length && (
+                <div ref={albumSentinelRef} className="py-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleAlbumCount((c) => Math.min(albums.length, c + 60))}
+                    className="min-h-[40px] px-4 rounded-xl glass-pill text-xs font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums"
+                  >
+                    Show more albums ({albums.length - visibleAlbumCount} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </>
       )}
@@ -636,35 +699,48 @@ export const LibraryView: React.FC = () => {
               description={`No artists match "${query}".`}
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {artists.map((artist) => (
-                <button
-                  key={artist.name}
-                  type="button"
-                  onClick={() => setSelectedArtistName(artist.name)}
-                  className="group flex items-center gap-3.5 p-3.5 rounded-3xl glass-surface-interactive text-left min-h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                >
-                  <AlbumArtwork
-                    artworkId={artist.artworkId}
-                    fallbackKey={artist.name}
-                    alt={artist.name}
-                    sizeClass="w-12 h-12"
-                    radiusClass="rounded-full"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:text-[var(--accent)] transition-colors">
-                      {artist.name}
-                    </p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">
-                      {artist.songs.length}{' '}
-                      {artist.songs.length === 1 ? 'song' : 'songs'} ·{' '}
-                      {artist.albumCount}{' '}
-                      {artist.albumCount === 1 ? 'album' : 'albums'}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {artists.slice(0, visibleArtistCount).map((artist) => (
+                  <button
+                    key={artist.name}
+                    type="button"
+                    onClick={() => setSelectedArtistName(artist.name)}
+                    className="group flex items-center gap-3.5 p-3.5 rounded-3xl glass-card-lite text-left min-h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <AlbumArtwork
+                      artworkId={artist.artworkId}
+                      fallbackKey={artist.name}
+                      alt={artist.name}
+                      sizeClass="w-12 h-12"
+                      radiusClass="rounded-full"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate group-hover:text-[var(--accent)] transition-colors">
+                        {artist.name}
+                      </p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">
+                        {artist.songs.length}{' '}
+                        {artist.songs.length === 1 ? 'song' : 'songs'} ·{' '}
+                        {artist.albumCount}{' '}
+                        {artist.albumCount === 1 ? 'album' : 'albums'}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              {visibleArtistCount < artists.length && (
+                <div ref={artistSentinelRef} className="py-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleArtistCount((c) => Math.min(artists.length, c + 60))}
+                    className="min-h-[40px] px-4 rounded-xl glass-pill text-xs font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums"
+                  >
+                    Show more artists ({artists.length - visibleArtistCount} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </>
       )}

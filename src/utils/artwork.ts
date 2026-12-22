@@ -23,21 +23,67 @@ export function getPaletteForKey(key: string) {
   return ARTWORK_PALETTES[idx];
 }
 
-// Memory cache for IndexedDB artwork Blob URLs so components don't flicker or leak memory
+// Bounded LRU memory cache for IndexedDB artwork Blob URLs so thousands of songs don't bloat RAM
+const MAX_CACHED_ARTWORKS = 400;
 const urlCache = new Map<string, string>();
 const dataUrlCache = new Map<string, string>();
+const inflightArtworkLoads = new Map<string, Promise<string | undefined>>();
 
 export function registerArtworkUrl(artworkId: string, blob: Blob): string {
   const existing = urlCache.get(artworkId);
-  if (existing) return existing;
+  if (existing) {
+    // Refresh recency
+    urlCache.delete(artworkId);
+    urlCache.set(artworkId, existing);
+    return existing;
+  }
   const url = URL.createObjectURL(blob);
   urlCache.set(artworkId, url);
+  if (urlCache.size > MAX_CACHED_ARTWORKS) {
+    const oldestKey = urlCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      const oldestUrl = urlCache.get(oldestKey);
+      if (oldestUrl) URL.revokeObjectURL(oldestUrl);
+      urlCache.delete(oldestKey);
+    }
+  }
   return url;
 }
 
 export function getCachedArtworkUrl(artworkId?: string): string | undefined {
   if (!artworkId) return undefined;
-  return urlCache.get(artworkId);
+  const url = urlCache.get(artworkId);
+  if (url) {
+    urlCache.delete(artworkId);
+    urlCache.set(artworkId, url);
+  }
+  return url;
+}
+
+export function loadArtworkUrlDeduplicated(
+  artworkId: string,
+  fetcher: (id: string) => Promise<{ blob?: Blob } | undefined>
+): Promise<string | undefined> {
+  const cached = getCachedArtworkUrl(artworkId);
+  if (cached) return Promise.resolve(cached);
+
+  const pending = inflightArtworkLoads.get(artworkId);
+  if (pending) return pending;
+
+  const promise = fetcher(artworkId)
+    .then((rec) => {
+      if (rec?.blob) {
+        return registerArtworkUrl(artworkId, rec.blob);
+      }
+      return undefined;
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      inflightArtworkLoads.delete(artworkId);
+    });
+
+  inflightArtworkLoads.set(artworkId, promise);
+  return promise;
 }
 
 export function revokeAllArtworkUrls(): void {
@@ -46,6 +92,7 @@ export function revokeAllArtworkUrls(): void {
   }
   urlCache.clear();
   dataUrlCache.clear();
+  inflightArtworkLoads.clear();
 }
 
 export function blobToDataUrl(blob: Blob): Promise<string> {
